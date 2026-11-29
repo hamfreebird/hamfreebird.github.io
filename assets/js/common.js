@@ -84,7 +84,6 @@ function buildHeader(active) {
       <button class="icon-btn" id="searchToggle" aria-label="搜索" title="搜索">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
       </button>
-      <a class="admin-link" href="admin.html">管理</a>
     </div>
   </div></header>
   <div class="search-panel" id="searchPanel"><div>
@@ -109,7 +108,7 @@ function buildFooter() {
     </div>
     <div class="footer-col"><h4>导航</h4>
       <a href="index.html">首页</a><a href="archive.html">归档</a>
-      <a href="about.html">关于</a><a href="admin.html">管理后台</a>
+      <a href="about.html">关于</a>
       <a href="${RSS_URL}" id="rssLink">RSS 订阅</a>
     </div>
   </div><div class="footer-bottom">© ${new Date().getFullYear()} freebird · 本站由 GitHub Pages 驱动</div></footer>
