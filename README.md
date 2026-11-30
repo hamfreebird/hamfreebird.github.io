@@ -69,10 +69,10 @@ ADMIN_PASSWORD='your-strong-password' npm start
 
 GitHub Pages 对静态资源有约 10 分钟的缓存（`Cache-Control: max-age=600`）。发布后，浏览器可能仍持有旧版 CSS / JS，与新版 HTML 混用，导致样式错乱或模块导入失败（页面只剩静态骨架）。
 
-因此 HTML 引用与 ES 模块 `import` 均带有统一的版本号（当前 `?v=20261130d`）。**修改 `assets/` 下的样式或脚本后，请同步提升所有 `?v=` 值**，确保新旧文件不会混用：
+因此 HTML 引用与 ES 模块 `import` 均带有统一的版本号（当前 `?v=20261130e`）。**修改 `assets/` 下的样式或脚本后，请同步提升所有 `?v=` 值**，确保新旧文件不会混用：
 
 ```bash
-grep -rl "20261130d" --include="*.html" --include="*.js" . | xargs sed -i 's/20261130d/20261201a/g'
+grep -rl "20261130e" --include="*.html" --include="*.js" . | xargs sed -i 's/20261130e/20261201a/g'
 ```
 
 页面另含 `<noscript>` 提示与 2.5 秒启动兜底：若模块未能执行，会显示“页面脚本未能加载”的刷新提示，而不是留下空白版面。

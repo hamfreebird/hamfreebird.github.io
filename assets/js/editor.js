@@ -1,5 +1,5 @@
 // 文章编辑器：可视化 / Markdown / HTML 源码三模式 + 实时预览 + 格式工具栏
-import { renderContent, markdownToHtml, looksLikeHtml } from './markdown.js?v=20261130d';
+import { renderContent, markdownToHtml, looksLikeHtml } from './markdown.js?v=20261130e';
 
 const attr = (value = '') => String(value).replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
