@@ -173,19 +173,6 @@ html[data-theme="dark"] .wind { opacity: 1; animation: gust var(--dur, 12s) line
 .wind:nth-child(n+7) { top: 82%; }
 @keyframes gust { to { transform: translateX(400vw); } }
 
-.grid-overlay {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.5;
-  background-image:
-    linear-gradient(rgba(94, 114, 228, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(94, 114, 228, 0.045) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: linear-gradient(to bottom, #000 0%, transparent 62%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 62%);
-}
-html[data-theme="dark"] .grid-overlay { opacity: 0.6; background-image:
-  linear-gradient(rgba(139, 155, 255, 0.05) 1px, transparent 1px),
-  linear-gradient(90deg, rgba(139, 155, 255, 0.05) 1px, transparent 1px); }
-
 /* ---------------- 图形 ---------------- */
 .bird { display: inline-block; width: 34px; height: 34px; overflow: visible; }
 .bird .wing { transform-origin: 16px 17px; animation: flap 1.15s ease-in-out infinite; }
@@ -334,15 +321,6 @@ html[data-theme="dark"] .hero, html[data-theme="dark"] .page-hero {
     radial-gradient(58% 90% at 12% 0%, rgba(94, 114, 228, 0.24), transparent 62%),
     radial-gradient(48% 80% at 88% 6%, rgba(17, 180, 205, 0.16), transparent 64%),
     linear-gradient(150deg, rgba(20, 30, 52, 0.62), rgba(10, 16, 30, 0.35));
-}
-.hero::before, .page-hero::before {
-  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.9;
-  background-image:
-    linear-gradient(rgba(94, 114, 228, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(94, 114, 228, 0.05) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(86% 82% at 50% 14%, #000 0%, transparent 74%);
-  -webkit-mask-image: radial-gradient(86% 82% at 50% 14%, #000 0%, transparent 74%);
 }
 .hero-inner {
   position: relative; z-index: 2; width: 100%;

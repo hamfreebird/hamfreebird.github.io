@@ -1,4 +1,4 @@
-import { api } from './api.js?v=20261130b';
+import { api } from './api.js?v=20261130c';
 
 const CFG = window.FREEBIRD_CONFIG || {};
 export const EMAIL = CFG.EMAIL || 'freebirdflyinthesky@outlook.com';
@@ -93,7 +93,7 @@ function buildSky() {
   }).join('');
   const wind = Array.from({ length: 8 }, (_, i) =>
     `<i class="wind" style="top:${8 + i * 11}%;--dur:${(9 + i * 2.2).toFixed(1)}s;--delay:-${(i * 2.7).toFixed(1)}s"></i>`).join('');
-  return `<div class="sky" aria-hidden="true"><div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div><div class="stars">${stars}</div>${wind}</div><div class="grid-overlay" aria-hidden="true"></div>`;
+  return `<div class="sky" aria-hidden="true"><div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div><div class="stars">${stars}</div>${wind}</div>`;
 }
 
 /* ---------------- 头部 ---------------- */
