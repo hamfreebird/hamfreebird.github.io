@@ -1,7 +1,7 @@
-import { api } from './api.js?v=20261130c';
-import { mountShell, birdIcon, escapeHtml, formatDate, toast, observeReveal } from './common.js?v=20261130c';
-import { renderContent } from './markdown.js?v=20261130c';
-import { cleanHtml } from './editor.js?v=20261130c';
+import { api } from './api.js?v=20261130d';
+import { mountShell, birdIcon, escapeHtml, formatDate, toast, observeReveal } from './common.js?v=20261130d';
+import { renderContent } from './markdown.js?v=20261130d';
+import { cleanHtml } from './editor.js?v=20261130d';
 
 mountShell('');
 const root = document.getElementById('articleRoot');

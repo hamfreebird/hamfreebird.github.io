@@ -1,5 +1,5 @@
-import { api } from './api.js?v=20261130c';
-import { mountShell, mountSidebar, birdIcon, escapeHtml, formatDate, observeReveal } from './common.js?v=20261130c';
+import { api } from './api.js?v=20261130d';
+import { mountShell, mountSidebar, birdIcon, escapeHtml, formatDate, observeReveal } from './common.js?v=20261130d';
 
 mountShell('home');
 mountSidebar();

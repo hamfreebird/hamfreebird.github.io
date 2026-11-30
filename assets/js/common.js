@@ -1,4 +1,4 @@
-import { api } from './api.js?v=20261130c';
+import { api } from './api.js?v=20261130d';
 
 const CFG = window.FREEBIRD_CONFIG || {};
 export const EMAIL = CFG.EMAIL || 'freebirdflyinthesky@outlook.com';
