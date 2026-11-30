@@ -65,6 +65,18 @@ ADMIN_PASSWORD='your-strong-password' npm start
 2. 在仓库 **Settings → Pages → Build and deployment** 中，将 Source 设为 **GitHub Actions**。
 3. 站点静态资源位于仓库根目录，工作流只会复制 `index.html` 等页面、`assets/` 与 `content/` 到 Pages；`server/` 与 `data/` 不会发布。
 
+### 静态资源缓存与版本号
+
+GitHub Pages 对静态资源有约 10 分钟的缓存（`Cache-Control: max-age=600`）。发布后，浏览器可能仍持有旧版 CSS / JS，与新版 HTML 混用，导致样式错乱或模块导入失败（页面只剩静态骨架）。
+
+因此 HTML 引用与 ES 模块 `import` 均带有统一的版本号（当前 `?v=20261130b`）。**修改 `assets/` 下的样式或脚本后，请同步提升所有 `?v=` 值**，确保新旧文件不会混用：
+
+```bash
+grep -rl "20261130b" --include="*.html" --include="*.js" . | xargs sed -i 's/20261130b/20261201a/g'
+```
+
+页面另含 `<noscript>` 提示与 2.5 秒启动兜底：若模块未能执行，会显示“页面脚本未能加载”的刷新提示，而不是留下空白版面。
+
 ### 动态后端（已启用）
 
 GitHub Pages 只能托管静态文件，动态能力由独立 Node 服务提供。当前已发布后端服务，前端 `assets/js/config.js` 已配置其地址与访问码：

@@ -1,4 +1,4 @@
-import { api } from './api.js';
+import { api } from './api.js?v=20261130b';
 
 const CFG = window.FREEBIRD_CONFIG || {};
 export const EMAIL = CFG.EMAIL || 'freebirdflyinthesky@outlook.com';
@@ -384,4 +384,5 @@ export function mountShell(activePage = '') {
   initFeatherCursor();
   initMisc();
   observeReveal();
+  document.documentElement.dataset.booted = '1';
 }

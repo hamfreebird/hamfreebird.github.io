@@ -1,5 +1,5 @@
-import { api } from './api.js';
-import { mountShell, observeReveal } from './common.js';
+import { api } from './api.js?v=20261130b';
+import { mountShell, observeReveal } from './common.js?v=20261130b';
 
 mountShell('about');
 observeReveal();
