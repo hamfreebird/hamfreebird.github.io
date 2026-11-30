@@ -1,7 +1,8 @@
 import { api } from './api.js';
-import { mountShell, birdIcon, escapeHtml, formatDate, observeReveal } from './common.js';
+import { mountShell, mountSidebar, birdIcon, escapeHtml, formatDate, observeReveal } from './common.js';
 
 mountShell('archive');
+mountSidebar();
 document.getElementById('archiveBird').innerHTML = birdIcon();
 const list = document.getElementById('archiveList');
 const empty = document.getElementById('archiveEmpty');

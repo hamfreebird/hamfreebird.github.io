@@ -3,35 +3,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#070b12">
+  <meta name="theme-color" content="#f4f7fd">
   <meta name="description" content="按时间浏览 freebird 的全部飞行记录。">
   <meta property="og:site_name" content="freebird的自留地">
   <meta property="og:type" content="website">
   <meta property="og:title" content="archive · freebird的自留地">
   <meta property="og:description" content="按时间浏览 freebird 的全部飞行记录。">
   <meta name="twitter:card" content="summary">
-  <link rel="alternate" type="application/rss+xml" title="freebird的自留地 RSS" href="rss.xml">
   <title>归档 · freebird的自留地</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('freebird-theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var mode = saved || (prefersDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = mode;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', mode === 'dark' ? '#0a1222' : '#f4f7fd');
+      } catch (e) { document.documentElement.dataset.theme = 'light'; }
+    })();
+  </script>
+  <link rel="alternate" type="application/rss+xml" title="freebird的自留地 RSS" href="rss.xml">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="assets/css/main.css">
 </head>
 <body>
   <div id="shell-header"></div>
   <main id="main">
-    <section class="wrap section" style="padding-bottom:36px">
-      <div class="eyebrow reveal">All tracks</div>
-      <h1 class="section-title reveal" style="font-size:clamp(36px,6vw,58px);margin:14px 0">飞行归档</h1>
-      <p class="muted reveal">所有留下的轨迹，按时间倒序排列。</p>
+    <section class="page-hero">
+      <header class="page-head">
+        <div class="eyebrow reveal">All tracks</div>
+        <h1 class="reveal">飞行归档</h1>
+        <p class="reveal">所有留下的轨迹，按时间倒序排列。</p>
+      </header>
     </section>
-    <section class="wrap" style="padding-bottom:80px">
-      <div class="filter-bar reveal" id="tagBar"></div>
-      <div class="archive-list" id="archiveList"></div>
-      <div class="empty reveal" id="archiveEmpty" hidden>
-        <div id="archiveBird"></div><h3>暂无记录</h3>
-        <p>这里还没有文章，风先替文字占个位置。</p>
+    <div class="layout flat">
+      <div class="main-col">
+        <div class="filter-bar reveal" id="tagBar"></div>
+        <div class="archive-list" id="archiveList"></div>
+        <div class="empty reveal" id="archiveEmpty" hidden>
+          <div id="archiveBird"></div><h3>暂无记录</h3>
+          <p>这里还没有文章，风先替文字占个位置。</p>
+        </div>
+        <div class="reveal" id="pagination" style="display:flex;justify-content:center;gap:8px;margin-top:8px"></div>
       </div>
-      <div class="reveal" id="pagination" style="display:flex;justify-content:center;gap:10px;margin-top:30px"></div>
-    </section>
+      <aside class="side-col" id="sideCol" aria-label="站点侧栏"></aside>
+    </div>
   </main>
   <div id="shell-footer"></div>
   <script src="assets/js/config.js"></script>

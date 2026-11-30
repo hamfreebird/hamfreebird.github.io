@@ -1,6 +1,6 @@
 # freebird的自留地
 
-一个现代化的暗色个人博客项目：**GitHub Pages 静态前端 + 零依赖 Node.js 后端**。
+一个现代化的双主题个人博客项目：**GitHub Pages 静态前端 + 零依赖 Node.js 后端**。视觉层参考 Argon 主题的玻璃拟态语言，浅色为默认、深色延续夜空气质。
 
 - 线上站点：<https://hamfreebird.github.io>
 - 个人仓库：<https://github.com/hamfreebird/hamfreebird.github.io>
@@ -13,7 +13,8 @@
 **前端（GitHub Pages 托管）**
 
 - 首页、文章页、归档页、关于页、后台管理页、404 页
-- 暗色主题、响应式布局、系统级「减少动态效果」适配
+- 浅色 / 深色双主题（默认跟随系统，可手动切换并记忆）、响应式布局、系统级「减少动态效果」适配
+- 布局：固定磨砂导航、横幅与卡片叠压、主栏文章列表 + 粘性侧栏（作者卡、最近文章、标签云、订阅）
 - 主题动效：望远镜恒星衍射星芒、星系轨道同向差速运行、风流与极光背景、星尘闪烁、羽毛拖尾、页面转场、阅读进度条、滚动渐入与数字滚动
 - Markdown 正文渲染（标题、列表、任务项、引用、代码块、表格、链接与图片），兼容既有 HTML 文章
 - 全局搜索、标签筛选、分页、留言、RSS、订阅入口
@@ -82,10 +83,10 @@ GitHub Pages 只能托管静态文件，动态能力由独立 Node 服务提供�
 
 ```text
 index.html / post.html / archive.html / about.html / admin.html / 404.html
-assets/css/main.css          暗色主题与全部动效
+assets/css/main.css          双主题设计系统、玻璃拟态组件与全部动效
 assets/js/config.js          站点与后端地址配置
 assets/js/api.js             前端 API 客户端（含静态回退）
-assets/js/common.js          全站外壳、羽毛光标、搜索、转场
+assets/js/common.js          全站外壳、主题切换、侧栏、搜索、转场
 assets/js/{home,post,archive,about,admin}.js
 assets/js/markdown.js        零依赖 Markdown 渲染器（浏览器与 Node 共用）
 assets/js/editor.js             后台文章编辑器（三模式、工具栏、预览）

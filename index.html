@@ -3,9 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#070b12">
+  <meta name="theme-color" content="#f4f7fd">
   <meta name="description" content="freebird的自留地 —— fly free · write true。一个关于自由、代码与生活的自留地。">
   <title>freebird的自留地 · fly free, write true</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('freebird-theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var mode = saved || (prefersDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = mode;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', mode === 'dark' ? '#0a1222' : '#f4f7fd');
+      } catch (e) { document.documentElement.dataset.theme = 'light'; }
+    })();
+  </script>
   <link rel="alternate" type="application/rss+xml" title="freebird的自留地 RSS" href="rss.xml">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="assets/css/main.css">
@@ -13,8 +25,8 @@
 <body class="loading">
   <div id="shell-header"></div>
   <main id="main">
-    <section class="hero wrap">
-      <div class="hero-inner">
+    <section class="hero">
+      <div class="hero-inner wrap">
         <div>
           <div class="hero-badge"><i></i> FREE · WILD · LIGHT</div>
           <h1><span class="gradient">freebird</span><span class="small">的自留地 · fly free, write true</span></h1>
@@ -36,24 +48,24 @@
           <svg class="hero-star star-icon" viewBox="0 0 120 120" fill="none" aria-hidden="true">
             <defs>
               <radialGradient id="starHalo" cx="60" cy="60" r="30" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
-                <stop offset=".12" stop-color="#dff7ff" stop-opacity=".7"/>
-                <stop offset=".42" stop-color="#7dd3fc" stop-opacity=".2"/>
-                <stop offset="1" stop-color="#7dd3fc" stop-opacity="0"/>
+                <stop offset="0" stop-color="currentColor" stop-opacity=".9"/>
+                <stop offset=".14" stop-color="currentColor" stop-opacity=".55"/>
+                <stop offset=".44" stop-color="currentColor" stop-opacity=".16"/>
+                <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
               </radialGradient>
               <linearGradient id="spikeH" x1="6" y1="60" x2="114" y2="60" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stop-color="#c7ecff" stop-opacity="0"/>
-                <stop offset=".34" stop-color="#c7ecff" stop-opacity=".16"/>
-                <stop offset=".5" stop-color="#ffffff" stop-opacity=".95"/>
-                <stop offset=".66" stop-color="#c7ecff" stop-opacity=".16"/>
-                <stop offset="1" stop-color="#c7ecff" stop-opacity="0"/>
+                <stop offset="0" stop-color="currentColor" stop-opacity="0"/>
+                <stop offset=".34" stop-color="currentColor" stop-opacity=".14"/>
+                <stop offset=".5" stop-color="currentColor" stop-opacity=".95"/>
+                <stop offset=".66" stop-color="currentColor" stop-opacity=".14"/>
+                <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
               </linearGradient>
               <linearGradient id="spikeV" x1="60" y1="6" x2="60" y2="114" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stop-color="#c7ecff" stop-opacity="0"/>
-                <stop offset=".34" stop-color="#c7ecff" stop-opacity=".16"/>
-                <stop offset=".5" stop-color="#ffffff" stop-opacity=".95"/>
-                <stop offset=".66" stop-color="#c7ecff" stop-opacity=".16"/>
-                <stop offset="1" stop-color="#c7ecff" stop-opacity="0"/>
+                <stop offset="0" stop-color="currentColor" stop-opacity="0"/>
+                <stop offset=".34" stop-color="currentColor" stop-opacity=".14"/>
+                <stop offset=".5" stop-color="currentColor" stop-opacity=".95"/>
+                <stop offset=".66" stop-color="currentColor" stop-opacity=".14"/>
+                <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
               </linearGradient>
             </defs>
             <circle cx="60" cy="60" r="30" fill="url(#starHalo)"/>
@@ -61,12 +73,31 @@
               <path d="M6 60H114" stroke="url(#spikeH)" stroke-width="1.2"/>
               <path d="M60 6V114" stroke="url(#spikeV)" stroke-width="1.2"/>
             </g>
-            <circle class="core" cx="60" cy="60" r="3.4" fill="#ffffff"/>
+            <circle class="core" cx="60" cy="60" r="4.2" fill="currentColor"/>
           </svg>
         </div>
       </div>
-      <div class="scroll-cue">→</div>
     </section>
+
+    <div class="layout">
+      <div class="main-col" id="posts">
+        <div class="list-head reveal">
+          <div><div class="eyebrow">Latest flights</div><h2>最近的飞行记录</h2></div>
+          <div class="section-sub" id="sourceChip">正在寻找数据源…</div>
+        </div>
+        <div class="filter-bar reveal" id="tagBar"></div>
+        <div class="post-grid" id="postGrid"></div>
+        <div class="empty reveal" id="emptyState" hidden>
+          <div id="emptyBird"></div>
+          <h3>天空还很安静</h3>
+          <p>这里还没有文章，风先替文字占个位置。</p>
+        </div>
+        <div class="reveal" style="text-align:center;margin-top:6px">
+          <a class="btn btn-ghost" href="archive.html">查看全部归档 →</a>
+        </div>
+      </div>
+      <aside class="side-col" id="sideCol" aria-label="站点侧栏"></aside>
+    </div>
 
     <section class="section wrap" id="space-weather">
       <div class="section-head reveal">
@@ -79,34 +110,6 @@
           <img src="https://www.hamqsl.com/solar101vhfper.php" alt="高频传播与日地数据：太阳活动、地磁指数与 VHF 传播条件"
                width="615" height="148" loading="lazy" decoding="async" referrerpolicy="no-referrer">
         </a>
-      </div>
-    </section>
-
-    <section class="section wrap" id="posts">
-      <div class="section-head reveal">
-        <div><div class="eyebrow">Latest flights</div><h2 class="section-title">最近的飞行记录</h2></div>
-        <div class="section-sub" id="sourceChip">正在寻找数据源…</div>
-      </div>
-      <div class="filter-bar reveal" id="tagBar"></div>
-      <div class="post-grid" id="postGrid"></div>
-      <div class="empty reveal" id="emptyState" hidden>
-        <div id="emptyBird"></div>
-        <h3>天空还很安静</h3>
-        <p>这里还没有文章，风先替文字占个位置。</p>
-      </div>
-      <div style="text-align:center;margin-top:34px" class="reveal">
-        <a class="btn btn-ghost" href="archive.html">查看全部归档 →</a>
-      </div>
-    </section>
-
-    <section class="section wrap" id="subscribe">
-      <div class="about-card subscribe-card reveal">
-        <div><div class="eyebrow">Stay in touch</div><h2>用一封邮件，追随下一次起飞</h2>
-          <p>有更新时写给你。不打扰，不贩卖焦虑。</p></div>
-        <form class="editor" id="subscribeForm">
-          <input class="input" type="email" name="email" placeholder="你的邮箱地址" required aria-label="订阅邮箱">
-          <button class="btn btn-primary" type="submit">订阅更新</button>
-        </form>
       </div>
     </section>
   </main>

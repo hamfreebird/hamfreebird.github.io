@@ -76,7 +76,7 @@ function commentHtml(c) {
       <div class="post-meta"><span>${escapeHtml(p.category)}</span><i class="dot"></i>
         <time>${formatDate(p.publishedAt)}</time><i class="dot"></i><span>${p.readMinutes || 3} 分钟阅读</span></div>
     </header>
-    <div class="article-cover reveal" data-cover="${cover}"><span class="cover-wing" style="position:absolute;width:280px;height:150px;right:40px;top:70px;border-radius:100% 0 100% 0;background:linear-gradient(120deg,rgba(125,211,252,.32),transparent);transform:rotate(-22deg)"></span></div>
+    <div class="article-cover reveal" data-cover="${cover}"><span class="article-bird">${birdIcon()}</span></div>
     <div class="article-body reveal">${cleanHtml(renderContent(p.content, p.format))}</div>
     <div class="article-tags">${(p.tags || []).map((t) => `<a class="tag" href="archive.html?tag=${encodeURIComponent(t)}">#${escapeHtml(t)}</a>`).join('')}</div>
     <section class="comments">
