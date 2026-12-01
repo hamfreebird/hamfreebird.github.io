@@ -360,7 +360,9 @@ function rss(req) {
 export function applyCors(req, res) {
   const origin = req.headers.origin;
   if (!origin) return true;
-  const allowed = (process.env.CORS_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
+  // 部署环境可能丢失 CORS_ORIGIN；以站点设置里的公开地址作为默认允许来源。
+  const fallback = getSettings().pages || 'https://hamfreebird.github.io';
+  const allowed = (process.env.CORS_ORIGIN || fallback).split(',').map((s) => s.trim()).filter(Boolean);
   const ownOrigin = `${req.headers['x-forwarded-proto'] || 'http'}://${req.headers.host}`;
   if (allowed.includes(origin) || origin === ownOrigin) {
     res.setHeader('Access-Control-Allow-Origin', origin);
