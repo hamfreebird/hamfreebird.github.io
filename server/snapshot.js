@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { db, now, transaction, DATA_DIR } from './db.js';
+import { db, now, transaction, DATA_DIR, newSubscriberToken } from './db.js';
 import { looksLikeHtml } from '../assets/js/markdown.js';
 
 // 快照放在数据目录内：数据目录位于项目之外，重新发布时不会被项目文件覆盖。
@@ -117,8 +117,8 @@ export function importDataset(backup) {
   transaction(() => {
     db.exec('DELETE FROM comments; DELETE FROM posts; DELETE FROM settings; DELETE FROM subscribers;');
     const addPost = db.prepare(`INSERT INTO posts
-      (id, slug, title, excerpt, content, format, category, tags, cover, read_minutes, featured, status, views, published_at, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+      (id, slug, title, excerpt, content, format, category, tags, cover, read_minutes, featured, status, views, published_at, created_at, updated_at, notified_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
     for (const p of postsIn) {
       const content = textOr(p.content);
       const format = ['markdown', 'html'].includes(p.format) ? p.format : (looksLikeHtml(content) ? 'html' : 'markdown');
@@ -129,7 +129,8 @@ export function importDataset(backup) {
         textOr(p.cover, 'dawn').slice(0, 30), numOr(p.readMinutes ?? p.read_minutes, 3),
         p.featured ? 1 : 0, ['published', 'draft'].includes(p.status) ? p.status : 'draft',
         numOr(p.views, 0), textOr(p.publishedAt ?? p.published_at) || null,
-        textOr(p.createdAt ?? p.created_at) || now(), textOr(p.updatedAt ?? p.updated_at) || now()
+        textOr(p.createdAt ?? p.created_at) || now(), textOr(p.updatedAt ?? p.updated_at) || now(),
+        textOr(p.notifiedAt ?? p.notified_at)
       );
     }
     const addComment = db.prepare(`INSERT INTO comments
@@ -148,10 +149,19 @@ export function importDataset(backup) {
       if (!s || typeof s.key !== 'string') continue;
       addSetting.run(s.key.slice(0, 100), textOr(s.value).slice(0, 2000));
     }
-    const addSubscriber = db.prepare('INSERT INTO subscribers (email, created_at) VALUES (?, ?)');
+    const addSubscriber = db.prepare('INSERT INTO subscribers (email, token, unsubscribed_at, created_at) VALUES (?, ?, ?, ?)');
+    const seenTokens = new Set();
     for (const s of subscribersIn) {
       const email = textOr(s?.email).trim().toLowerCase();
-      if (email) addSubscriber.run(email.slice(0, 120), textOr(s?.createdAt ?? s?.created_at) || now());
+      if (!email) continue;
+      let token = textOr(s?.token).trim();
+      if (!token || seenTokens.has(token)) token = newSubscriberToken();
+      seenTokens.add(token);
+      addSubscriber.run(
+        email.slice(0, 120), token,
+        textOr(s?.unsubscribedAt ?? s?.unsubscribed_at),
+        textOr(s?.createdAt ?? s?.created_at) || now()
+      );
     }
   });
   return { posts: postsIn.length, comments: commentsIn.length, settings: settingsIn.length, subscribers: subscribersIn.length };

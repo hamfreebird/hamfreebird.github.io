@@ -162,6 +162,15 @@ export const api = {
   async subscribe(email) {
     return request('/api/subscribe', { method: 'POST', body: { email } });
   },
+  async newsletterStatus(token) {
+    return request('/api/newsletter/status', { method: 'POST', body: { _method: 'GET' }, headers: { Authorization: `Bearer ${token}` } });
+  },
+  async testNewsletter(token) {
+    return request('/api/newsletter/test', { method: 'POST', body: {}, headers: { Authorization: `Bearer ${token}` } });
+  },
+  async notifyPost(id, token) {
+    return request(`/api/posts/${id}/notify`, { method: 'POST', body: {}, headers: { Authorization: `Bearer ${token}` } });
+  },
   async changePassword(password, token) {
     return request('/api/admin/password', { method: 'POST', body: { password }, headers: { Authorization: `Bearer ${token}` } });
   },

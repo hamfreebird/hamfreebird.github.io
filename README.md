@@ -17,7 +17,7 @@
 - 布局：固定磨砂导航、横幅与卡片叠压、主栏文章列表 + 粘性侧栏（作者卡、最近文章、标签云、订阅）
 - 主题动效：望远镜恒星衍射星芒、星系轨道同向差速运行、风流与极光背景、星尘闪烁、羽毛拖尾、页面转场、阅读进度条、滚动渐入与数字滚动
 - Markdown 正文渲染（标题、列表、任务项、引用、代码块、表格、链接与图片），兼容既有 HTML 文章
-- 全局搜索、标签筛选、分页、留言、RSS、订阅入口
+- 全局搜索、标签筛选、分页、留言、RSS、邮箱订阅（Mailgun 通知 + 一键退订）
 - 「free / bird」主题视觉贯穿品牌标识、文案、动效与交互反馈
 
 **后端（Node.js 独立服务）**
@@ -57,7 +57,13 @@ ADMIN_PASSWORD='your-strong-password' npm start
 | `TRUST_PROXY` | 空（不采信） | 设为 `1` 时采信 `X-Forwarded-For`；仅在服务确实位于反向代理之后时开启 |
 | `TRUST_PROXY_HOPS` | `1` | 右侧受信代理层数，默认取 XFF 最后一项（网关追加的真实地址） |
 | `CORS_ORIGIN` | 空（仅同源） | 允许访问 API 的站点来源，多个用英文逗号分隔 |
-| `SITE_URL` | 请求 Host | 生成 RSS 绝对链接时使用，线上应设为公开站点地址 |
+| `SITE_URL` | 请求 Host | 生成 RSS 与邮件正文绝对链接时使用，线上应设为公开站点地址 |
+| `MAILGUN_API_KEY` | 空 | Mailgun API Key；也可写入 `data/mail.config.json`（不建议提交到仓库） |
+| `MAILGUN_DOMAIN` | 空 | Mailgun 发信域名，当前为 `sandbox….mailgun.org` |
+| `MAILGUN_FROM` | `站点名 <postmaster@域名>` | 发件人显示名与地址 |
+| `MAILGUN_API_BASE` | `https://api.mailgun.net` | 美国区 API；欧盟区改为 `https://api.eu.mailgun.net` |
+| `API_PUBLIC_URL` | `https://freebird-blog-backend.app.workbuddy.host` | 退订链接使用的后端公网地址 |
+| `MAIL_CONFIG_FILE` | `./data/mail.config.json` | 邮件配置文件路径 |
 
 ## 部署到 GitHub Pages
 
@@ -70,10 +76,10 @@ ADMIN_PASSWORD='your-strong-password' npm start
 
 GitHub Pages 对静态资源有约 10 分钟的缓存（`Cache-Control: max-age=600`）。发布后，浏览器可能仍持有旧版 CSS / JS，与新版 HTML 混用，导致样式错乱或模块导入失败（页面只剩静态骨架）。
 
-因此 HTML 引用与 ES 模块 `import` 均带有统一的版本号（当前 `?v=20261130e`）。**修改 `assets/` 下的样式或脚本后，请同步提升所有 `?v=` 值**，确保新旧文件不会混用：
+因此 HTML 引用与 ES 模块 `import` 均带有统一的版本号（当前 `?v=20261130f`）。**修改 `assets/` 下的样式或脚本后，请同步提升所有 `?v=` 值**，确保新旧文件不会混用：
 
 ```bash
-grep -rl "20261130e" --include="*.html" --include="*.js" . | xargs sed -i 's/20261130e/20261201a/g'
+grep -rl "20261130f" --include="*.html" --include="*.js" . | xargs sed -i 's/20261130f/20261201a/g'
 ```
 
 页面另含 `<noscript>` 提示与 2.5 秒启动兜底：若模块未能执行，会显示“页面脚本未能加载”的刷新提示，而不是留下空白版面。
@@ -91,6 +97,15 @@ GitHub Pages 只能托管静态文件，动态能力由独立 Node 服务提供�
 - 管理员账号 `freebird`，密码由部署环境的 `ADMIN_PASSWORD` 提供，不写入本仓库。本地开发同样可用 `ADMIN_PASSWORD=... npm start` 指定。
 - 连接成功后，首页数据源标识显示「实时数据 · 后端已连接」，文章、留言与后台管理全部可用；若后端不可达，站点自动回退到静态快照并显示明确提示。
 - 如需更换后端地址或访问码，只修改 `assets/js/config.js` 的 `API_BASE` 与 `API_SHARECODE` 后重新发布静态页面即可。
+
+## 邮件通知（Mailgun）
+
+- 发布新文章时（新建即发布，或草稿转为已发布）自动向所有有效订阅者发送通知邮件；编辑已发布文章不会重复发送。
+- 后台「邮件通知」面板显示发信配置、有效订阅者数量与待通知文章数，可发送测试邮件；文章列表中的「邮件通知」按钮可手动补发或重发。
+- 每封邮件包含 `List-Unsubscribe` / `List-Unsubscribe-Post` 头与正文退订链接；退订页由后端 `/unsubscribe?token=…` 直接渲染，不依赖 JavaScript。重复订阅会重新激活原记录。
+- 配置优先级：环境变量 > `data/mail.config.json`。该文件已加入 `.gitignore`，静态服务禁止访问 `/data`，备份与快照也不包含它。
+- **Mailgun 沙箱域名只能投递到 Sandbox → Authorized Recipients 中列出的地址**。要向任意订阅者发信，需在 Mailgun 验证自有域名，并替换 `MAILGUN_DOMAIN` 与 `MAILGUN_FROM`。
+- 发信失败不会回滚文章发布；错误写入服务端日志，可在后台手动补发。
 
 ## 目录结构
 

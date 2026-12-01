@@ -1,6 +1,6 @@
-import { api } from './api.js?v=20261130e';
-import { mountShell, birdIcon, escapeHtml, formatDate, toast } from './common.js?v=20261130e';
-import { initEditor } from './editor.js?v=20261130e';
+import { api } from './api.js?v=20261130f';
+import { mountShell, birdIcon, escapeHtml, formatDate, toast } from './common.js?v=20261130f';
+import { initEditor } from './editor.js?v=20261130f';
 
 mountShell('');
 const root = document.getElementById('adminRoot');
@@ -53,6 +53,16 @@ function dashboardHtml() {
     <div class="stat"><strong data-admin="pendingComments">—</strong><small>待审留言</small></div>
     <div class="stat"><strong data-admin="views">—</strong><small>累计阅读</small></div>
   </div>
+
+  <section class="admin-panel">
+    <h2>邮件通知</h2>
+    <p class="muted" id="mailStatus" style="margin:0 0 12px">正在检查邮件服务…</p>
+    <div class="admin-actions">
+      <button class="mini-btn" id="testMailBtn">发送测试邮件</button>
+      <button class="mini-btn" id="refreshMailBtn">刷新状态</button>
+    </div>
+    <p class="import-note">发布新文章时会自动通知所有有效订阅者；已发布文章可在列表里手动补发。</p>
+  </section>
 
   <section class="admin-panel">
     <div class="draft-notice" id="draftNotice" hidden>
@@ -312,6 +322,33 @@ function bindDashboard() {
   });
   document.getElementById('discardDraft').addEventListener('click', () => { clearDraft(); toast('草稿已丢弃'); });
 
+  async function loadNewsletterStatus() {
+    const el = document.getElementById('mailStatus');
+    if (!el) return;
+    try {
+      const data = await api.newsletterStatus(token);
+      const mail = data.mail || {};
+      const subs = data.subscribers || {};
+      const sandbox = /sandbox/i.test(mail.domain || '');
+      el.innerHTML = mail.configured
+        ? `Mailgun 已连接${mail.domain ? ` · ${escapeHtml(mail.domain)}` : ''} · <b>${subs.active ?? 0}</b> 位有效订阅者（共 ${subs.total ?? 0}）${data.pendingPosts ? ` · ${data.pendingPosts} 篇已发布文章尚未通知` : ''}${sandbox ? '<br><span style="color:var(--gold)">当前为沙箱域名：只能投递到 Mailgun 已授权收件人，验证自有域名后可向全部订阅者发信。</span>' : ''}`
+        : '邮件服务未配置：请设置 MAILGUN_* 环境变量或 data/mail.config.json';
+    } catch (error) {
+      el.textContent = error.message;
+    }
+  }
+  document.getElementById('refreshMailBtn')?.addEventListener('click', loadNewsletterStatus);
+  document.getElementById('testMailBtn')?.addEventListener('click', async (event) => {
+    const btn = event.currentTarget;
+    btn.disabled = true;
+    try {
+      const result = await api.testNewsletter(token);
+      toast(result.message || '测试邮件已发送');
+    } catch (error) { toast(error.message); }
+    finally { btn.disabled = false; }
+  });
+  loadNewsletterStatus();
+
   document.getElementById('logoutBtn').addEventListener('click', () => {
     sessionStorage.removeItem(TOKEN_KEY);
     token = '';
@@ -448,6 +485,7 @@ async function loadPosts(page = 1) {
       <a class="mini-btn" href="${postUrl(p)}" target="_blank" rel="noopener">查看</a>
       <button class="mini-btn" data-copy="${p.id}">复制链接</button>
       <button class="mini-btn" data-toggle="${p.id}" data-status="${p.status}">${p.status === 'published' ? '转草稿' : '发布'}</button>
+      ${p.status === 'published' ? `<button class="mini-btn" data-notify="${p.id}">邮件通知</button>` : ''}
       <button class="mini-btn danger" data-delete="${p.id}">删除</button>
     </div></td></tr>`).join('')
     : '<tr><td colspan="6" class="muted">没有匹配的文章，调整筛选条件或新建一篇。</td></tr>';
@@ -468,6 +506,18 @@ async function loadPosts(page = 1) {
       toast(next === 'published' ? '已发布' : '已转为草稿');
       await Promise.all([loadPosts(data.page), loadStats()]);
     } catch (error) { toast(error.message); }
+  }));
+  rows.querySelectorAll('[data-notify]').forEach((btn) => btn.addEventListener('click', async () => {
+    if (!confirm('向所有有效订阅者发送这篇文章的通知邮件？')) return;
+    btn.disabled = true;
+    try {
+      const result = await api.notifyPost(Number(btn.dataset.notify), token);
+      if (result.skipped === 'mail-not-configured') toast('邮件服务未配置');
+      else if (result.skipped === 'no-subscribers') toast('暂无有效订阅者');
+      else if (result.skipped === 'not-published') toast('文章尚未发布');
+      else toast(`已发送 ${result.sent} 封${result.failed ? `，失败 ${result.failed} 封` : ''}`);
+    } catch (error) { toast(error.message); }
+    finally { btn.disabled = false; }
   }));
   rows.querySelectorAll('[data-delete]').forEach((btn) => btn.addEventListener('click', async () => {
     if (!confirm('确定删除这篇文章及其全部留言吗？此操作不可撤销。')) return;

@@ -2,6 +2,7 @@
 data/*.db
 data/*.db-*
 data/secret.key
+data/mail.config.json
 *.log
 
 # 项目记忆与发布标记（本地数据，不随代码提交）

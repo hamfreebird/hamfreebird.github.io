@@ -1,10 +1,11 @@
 import crypto from 'node:crypto';
 import {
-  db, now, publicPost, safeParseArray, getSettings,
+  db, now, publicPost, safeParseArray, getSettings, newSubscriberToken,
   verifyPassword, verifyToken, signToken, setAdminPassword, transaction
 } from './db.js';
 import { importDataset, writeSnapshot, readLatestSnapshot, snapshotInfo, scheduleSnapshot } from './snapshot.js';
 import { looksLikeHtml } from '../assets/js/markdown.js';
+import { mailConfigured, mailSummary, sendMail, newsletterContent } from './mailer.js';
 
 const json = (res, status, payload, extra = {}) => {
   const body = JSON.stringify(payload);
@@ -92,6 +93,7 @@ function ipHash(req) {
 function str(value, fallback = '', max = 500) {
   return typeof value === 'string' ? value.trim().slice(0, max) : fallback;
 }
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function slugify(value) {
   const base = String(value)
@@ -207,12 +209,122 @@ function commentsFor(postId, includeAll, isAdmin) {
 function stats() {
   const posts = db.prepare("SELECT COUNT(*) AS total, COALESCE(SUM(views),0) AS views, SUM(CASE WHEN status='published' THEN 1 ELSE 0 END) AS published FROM posts").get();
   const comments = db.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status='approved' THEN 1 ELSE 0 END) AS approved, SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS pending FROM comments").get();
-  const subscribers = db.prepare('SELECT COUNT(*) AS n FROM subscribers').get().n;
+  const subscribers = db.prepare("SELECT COUNT(*) AS n FROM subscribers WHERE unsubscribed_at = ''").get().n;
+  const subscribersTotal = db.prepare('SELECT COUNT(*) AS n FROM subscribers').get().n;
   return {
     posts: posts.total || 0, published: posts.published || 0, views: posts.views || 0,
     comments: comments.total || 0, approvedComments: comments.approved || 0,
-    pendingComments: comments.pending || 0, subscribers
+    pendingComments: comments.pending || 0, subscribers, subscribersTotal
   };
+}
+
+function activeSubscribers() {
+  return db.prepare("SELECT id, email, token FROM subscribers WHERE unsubscribed_at = '' ORDER BY created_at ASC").all();
+}
+
+/**
+ * 给所有有效订阅者发送新文章通知。
+ * 先写入 notified_at 作为“已认领”标记，避免并发/重复触发；
+ * 全部发送失败时回滚标记，便于后续补发。
+ */
+export async function notifyPost(postId, { force = false } = {}) {
+  const row = db.prepare('SELECT * FROM posts WHERE id = ?').get(postId);
+  if (!row || row.status !== 'published') return { ok: false, skipped: 'not-published' };
+  if (row.notified_at && !force) return { ok: true, skipped: 'already-notified' };
+  if (!mailConfigured()) return { ok: false, skipped: 'mail-not-configured' };
+  const subscribers = activeSubscribers();
+  if (!subscribers.length) return { ok: false, skipped: 'no-subscribers' };
+
+  db.prepare('UPDATE posts SET notified_at = ? WHERE id = ?').run(now(), postId);
+  let sent = 0;
+  const failures = [];
+  for (const subscriber of subscribers) {
+    try {
+      const content = newsletterContent(row, subscriber);
+      await sendMail({
+        to: subscriber.email,
+        subject: content.subject,
+        html: content.html,
+        text: content.text,
+        unsubscribeUrl: content.unsubscribeUrl
+      });
+      sent += 1;
+    } catch (error) {
+      failures.push({ email: subscriber.email, error: error.message });
+      console.warn('[newsletter] 发送失败', subscriber.email, error.message);
+    }
+  }
+  if (!sent) db.prepare("UPDATE posts SET notified_at = '' WHERE id = ?").run(postId);
+  return { ok: sent > 0, sent, failed: failures.length, total: subscribers.length, failures: failures.slice(0, 5) };
+}
+
+function queueNotify(postId) {
+  notifyPost(postId).catch((error) => console.warn('[newsletter] 通知失败：', error.message));
+}
+
+function maskEmail(email = '') {
+  const [name, domain] = String(email).split('@');
+  if (!domain) return '该邮箱';
+  const head = name.slice(0, 1) || '*';
+  return `${head}***@${domain}`;
+}
+
+function unsubscribePage({ title, message, ok }) {
+  const site = (process.env.SITE_URL || 'https://hamfreebird.github.io').replace(/\/+$/, '');
+  const accent = ok ? '#5e72e4' : '#d9a441';
+  return `<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeXml(title)} · freebird的自留地</title>
+<style>
+  :root{color-scheme:light}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#eef2f9;color:#16223a;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;}
+  .card{width:100%;max-width:440px;padding:38px 30px;border-radius:20px;background:#fff;border:1px solid #e3e9f4;
+    box-shadow:0 20px 50px rgba(50,50,93,.1);text-align:center;}
+  .mark{width:42px;height:42px;border-radius:12px;display:inline-grid;place-items:center;background:${accent}1a;color:${accent};font-size:20px;font-weight:700;}
+  h1{font-size:22px;margin:16px 0 8px;letter-spacing:-.02em;}
+  p{font-size:14px;line-height:1.8;color:#5f6e88;margin:0 0 22px;}
+  a{display:inline-block;padding:10px 20px;border-radius:10px;background:#5e72e4;color:#fff;text-decoration:none;font-size:13.5px;font-weight:600;}
+  small{display:block;margin-top:18px;color:#94a1b6;font-size:11.5px;}
+  @media (prefers-color-scheme: dark){
+    body{background:#080d18;color:#edf4ff}
+    .card{background:#111a2c;border-color:rgba(148,163,184,.16);box-shadow:0 20px 50px rgba(2,6,18,.5)}
+    p{color:#93a6c4}
+  }
+</style></head>
+<body><div class="card">
+  <div class="mark">✦</div>
+  <h1>${escapeXml(title)}</h1>
+  <p>${escapeXml(message)}</p>
+  <a href="${escapeXml(site)}">返回 freebird的自留地</a>
+  <small>fly free, write true</small>
+</div></body></html>`;
+}
+
+function handleUnsubscribe(req, res, url) {
+  const token = str(url.searchParams.get('token'), '', 80);
+  const row = token ? db.prepare('SELECT id, email, unsubscribed_at FROM subscribers WHERE token = ?').get(token) : null;
+  if (!row) {
+    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(unsubscribePage({ title: '链接无效', message: '这个退订链接无效或已失效，请检查邮件中的原始链接。', ok: false }));
+    return true;
+  }
+  const first = !row.unsubscribed_at;
+  if (first) db.prepare('UPDATE subscribers SET unsubscribed_at = ? WHERE id = ?').run(now(), row.id);
+  if (req.method === 'POST') {
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end('ok');
+    return true;
+  }
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(unsubscribePage({
+    title: first ? '已退订' : '已经退订过了',
+    message: first
+      ? `${maskEmail(row.email)} 将不再收到新文章通知。`
+      : `${maskEmail(row.email)} 之前已经退订，无需重复操作。`,
+    ok: true
+  }));
+  return true;
 }
 
 function escapeXml(value) {
@@ -262,6 +374,17 @@ export function applyCors(req, res) {
 /** 返回 true 表示该请求已被 API 层处理。 */
 export async function handleApi(req, res, url) {
   const pathname = url.pathname;
+
+  // 邮件里的退订链接直接由后端承载，不依赖前端 JavaScript。
+  if (pathname === '/unsubscribe') {
+    if (req.method !== 'GET' && req.method !== 'POST') {
+      res.writeHead(405, { Allow: 'GET, POST' });
+      res.end('Method Not Allowed');
+      return true;
+    }
+    return handleUnsubscribe(req, res, url);
+  }
+
   if (!pathname.startsWith('/api/') && pathname !== '/rss.xml') return false;
 
   if (!applyCors(req, res)) return fail(res, 403, '来源不被允许，请检查后端 CORS_ORIGIN 配置'), true;
@@ -277,7 +400,10 @@ export async function handleApi(req, res, url) {
 
   try {
     if (pathname === '/api/health' && req.method === 'GET') {
-      return json(res, 200, { ok: true, service: 'freebird-blog-api', time: now(), version: '2026-11-20-token-body' }), true;
+      return json(res, 200, {
+        ok: true, service: 'freebird-blog-api', time: now(), version: '2026-12-01-newsletter',
+        mail: { configured: mailConfigured() }
+      }), true;
     }
 
     if (pathname === '/api/auth/login' && req.method === 'POST') {
@@ -333,6 +459,7 @@ export async function handleApi(req, res, url) {
       if (!isAdmin) return fail(res, 401, '请先登录'), true;
       const created = insertPost(await readBody(req));
       scheduleSnapshot('post-create');
+      if (created.status === 'published') queueNotify(created.id);
       return json(res, 201, { ok: true, post: created }), true;
     }
 
@@ -346,8 +473,10 @@ export async function handleApi(req, res, url) {
         scheduleSnapshot('post-delete');
         return json(res, 200, { ok: true }), true;
       }
+      const before = db.prepare('SELECT status FROM posts WHERE id = ?').get(id);
       const updated = updatePost(id, await readBody(req));
       scheduleSnapshot('post-update');
+      if (updated.status === 'published' && before?.status !== 'published') queueNotify(updated.id);
       return json(res, 200, { ok: true, post: updated }), true;
     }
 
@@ -433,9 +562,71 @@ export async function handleApi(req, res, url) {
     if (pathname === '/api/subscribe' && req.method === 'POST') {
       const body = await readBody(req);
       const email = str(body.email, '', 120).toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(res, 400, '邮箱格式不正确'), true;
-      db.prepare('INSERT OR IGNORE INTO subscribers (email, created_at) VALUES (?, ?)').run(email, now());
-      return json(res, 200, { ok: true, message: '订阅成功' }), true;
+      if (!EMAIL_RE.test(email)) return fail(res, 400, '邮箱格式不正确'), true;
+      const existing = db.prepare('SELECT id, unsubscribed_at FROM subscribers WHERE email = ?').get(email);
+      if (existing) {
+        if (existing.unsubscribed_at) {
+          db.prepare("UPDATE subscribers SET unsubscribed_at = '' WHERE id = ?").run(existing.id);
+        }
+      } else {
+        db.prepare('INSERT OR IGNORE INTO subscribers (email, token, created_at) VALUES (?, ?, ?)')
+          .run(email, newSubscriberToken(), now());
+      }
+      return json(res, 200, { ok: true, message: '订阅成功，新文章会发送到这个邮箱' }), true;
+    }
+
+    if (pathname === '/api/subscribers' && req.method === 'GET') {
+      if (!isAdmin) return fail(res, 401, '请先登录'), true;
+      const items = db.prepare('SELECT email, created_at, unsubscribed_at FROM subscribers ORDER BY created_at DESC').all()
+        .map((row) => ({ email: row.email, createdAt: row.created_at, unsubscribedAt: row.unsubscribed_at }));
+      return json(res, 200, {
+        ok: true, items,
+        total: items.length, active: items.filter((item) => !item.unsubscribedAt).length
+      }), true;
+    }
+
+    if (pathname === '/api/newsletter/status' && req.method === 'GET') {
+      if (!isAdmin) return fail(res, 401, '请先登录'), true;
+      const total = db.prepare('SELECT COUNT(*) AS n FROM subscribers').get().n;
+      const active = db.prepare("SELECT COUNT(*) AS n FROM subscribers WHERE unsubscribed_at = ''").get().n;
+      return json(res, 200, {
+        ok: true,
+        mail: mailSummary(),
+        subscribers: { active, total },
+        pendingPosts: db.prepare("SELECT COUNT(*) AS n FROM posts WHERE status='published' AND notified_at = ''").get().n
+      }), true;
+    }
+
+    if (pathname === '/api/newsletter/test' && req.method === 'POST') {
+      if (!isAdmin) return fail(res, 401, '请先登录'), true;
+      if (!mailConfigured()) return fail(res, 409, '邮件服务未配置'), true;
+      const settings = getSettings();
+      const body = await readBody(req);
+      const to = str(body.to, settings.email || '', 160).toLowerCase();
+      if (!EMAIL_RE.test(to)) return fail(res, 400, '收件邮箱格式不正确'), true;
+      const subject = `[测试] ${settings.name || 'freebird的自留地'} 邮件通知`;
+      const html = `<div style="font-family:-apple-system,'PingFang SC',sans-serif;font-size:14px;line-height:1.8;color:#16223a;padding:8px 0">
+        <p>这是一封来自 <b>${escapeXml(settings.name || 'freebird的自留地')}</b> 的测试邮件。</p>
+        <p>如果你看到它，说明 Mailgun 发信配置已经生效，新文章通知会以同样的方式发送给订阅者。</p>
+        <p style="color:#94a1b6;font-size:12px">发送时间：${escapeXml(now())}</p>
+      </div>`;
+      try {
+        await sendMail({ to, subject, html, text: `${subject}
+
+如果你看到这封邮件，说明发信配置已生效。` });
+        return json(res, 200, { ok: true, message: `测试邮件已发送至 ${to}` }), true;
+      } catch (error) {
+        return fail(res, 502, `发送失败：${error.message}`), true;
+      }
+    }
+
+    match = pathname.match(/^\/api\/posts\/(\d+)\/notify$/);
+    if (match && req.method === 'POST') {
+      if (!isAdmin) return fail(res, 401, '请先登录'), true;
+      const id = Number(match[1]);
+      if (!Number.isInteger(id)) return fail(res, 400, '文章 ID 无效'), true;
+      const result = await notifyPost(id, { force: true });
+      return json(res, 200, { ok: Boolean(result.ok), ...result }), true;
     }
 
     if (pathname === '/api/admin/password' && req.method === 'POST') {

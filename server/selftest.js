@@ -5,6 +5,10 @@ import fs from 'node:fs';
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'freebird-check-'));
 process.env.DATA_DIR = path.join(tmp, 'data');
 process.env.ADMIN_PASSWORD = 'selftest-password-2026';
+process.env.MAIL_CONFIG_FILE = path.join(tmp, 'mail.config.json');
+delete process.env.MAILGUN_API_KEY;
+delete process.env.MAILGUN_DOMAIN;
+delete process.env.MAILGUN_FROM;
 
 const { createApp } = await import('./index.js');
 const { closeDb } = await import('./db.js');
@@ -230,6 +234,50 @@ await check('鉴权通道与代理 IP 限流', async () => {
   });
   assert(other.status === 202, `不同访客共用限流桶：${other.status}`);
   delete process.env.TRUST_PROXY;
+});
+
+await check('邮箱订阅、退订令牌与状态', async () => {
+  const headers = { 'Content-Type': 'application/json' };
+  const before = await json('/api/stats');
+  const r = await json('/api/subscribe', {
+    method: 'POST', headers,
+    body: JSON.stringify({ email: 'reader@example.com' })
+  });
+  assert(r.status === 200, `订阅失败：${r.status}`);
+  const stats = await json('/api/stats');
+  assert(stats.body.stats.subscribers === before.body.stats.subscribers + 1, '订阅数未增加');
+
+  const status = await json('/api/newsletter/status', {
+    method: 'POST', headers: { ...headers, Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ _method: 'GET', access_token: token })
+  });
+  assert(status.status === 200 && status.body.mail.configured === false, '自检环境不应启用邮件');
+  assert(status.body.subscribers.active >= 1, '有效订阅者统计错误');
+
+  const backup = await json('/api/backup', { headers: { Authorization: `Bearer ${token}` } });
+  const subscriber = backup.body.subscribers.find((item) => item.email === 'reader@example.com');
+  assert(subscriber && subscriber.token, '订阅记录缺少退订令牌');
+
+  const page = await fetch(`${base}/unsubscribe?token=${subscriber.token}`);
+  assert(page.status === 200, `退订页异常：${page.status}`);
+  const after = await json('/api/stats');
+  assert(after.body.stats.subscribers === stats.body.stats.subscribers - 1, '退订后有效订阅数未减少');
+  assert(after.body.stats.subscribersTotal === stats.body.stats.subscribersTotal, '退订不应删除订阅记录');
+  const invalid = await fetch(`${base}/unsubscribe?token=not-a-real-token`);
+  assert(invalid.status === 404, '无效退订令牌未被拒绝');
+});
+
+await check('邮件未配置时补发通知安全跳过', async () => {
+  const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+  const created = await json('/api/posts', {
+    method: 'POST', headers,
+    body: JSON.stringify({ title: '通知测试文章', slug: 'notify-test', content: '<p>notify</p>', status: 'published' })
+  });
+  const notify = await json(`/api/posts/${created.body.post.id}/notify`, {
+    method: 'POST', headers, body: '{}'
+  });
+  assert(notify.status === 200, `补发接口异常：${notify.status}`);
+  assert(notify.body.skipped === 'mail-not-configured', `期望安全跳过，实际：${JSON.stringify(notify.body)}`);
 });
 
 await new Promise((resolve) => server.close(resolve));

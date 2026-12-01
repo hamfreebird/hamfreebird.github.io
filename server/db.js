@@ -84,7 +84,25 @@ if (!db.prepare('PRAGMA table_info(posts)').all().some((col) => col.name === 'fo
   db.exec("ALTER TABLE posts ADD COLUMN format TEXT NOT NULL DEFAULT 'html'");
 }
 
+const columns = (table) => db.prepare(`PRAGMA table_info(${table})`).all().map((col) => col.name);
+if (!columns('posts').includes('notified_at')) {
+  db.exec("ALTER TABLE posts ADD COLUMN notified_at TEXT NOT NULL DEFAULT ''");
+}
+if (!columns('subscribers').includes('token')) {
+  db.exec("ALTER TABLE subscribers ADD COLUMN token TEXT NOT NULL DEFAULT ''");
+}
+if (!columns('subscribers').includes('unsubscribed_at')) {
+  db.exec("ALTER TABLE subscribers ADD COLUMN unsubscribed_at TEXT NOT NULL DEFAULT ''");
+}
+
 export const now = () => new Date().toISOString();
+export const newSubscriberToken = () => crypto.randomBytes(16).toString('hex');
+
+// 旧订阅者没有退订令牌：启动时补齐，之后依靠唯一索引避免重复。
+for (const row of db.prepare("SELECT id FROM subscribers WHERE token = ''").all()) {
+  db.prepare('UPDATE subscribers SET token = ? WHERE id = ?').run(newSubscriberToken(), row.id);
+}
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_subscribers_token ON subscribers(token)');
 
 export function transaction(fn) {
   db.exec('BEGIN');
