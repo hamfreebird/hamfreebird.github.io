@@ -59,7 +59,7 @@ ADMIN_PASSWORD='your-strong-password' npm start
 | `CORS_ORIGIN` | 空（仅同源） | 允许访问 API 的站点来源，多个用英文逗号分隔 |
 | `SITE_URL` | 请求 Host | 生成 RSS 与邮件正文绝对链接时使用，线上应设为公开站点地址 |
 | `MAILGUN_API_KEY` | 空 | Mailgun API Key；也可写入 `data/mail.config.json`（不建议提交到仓库） |
-| `MAILGUN_DOMAIN` | 空 | Mailgun 发信域名，当前为 `sandbox….mailgun.org` |
+| `MAILGUN_DOMAIN` | 空 | Mailgun 发信域名，当前为已验证的自有域名 `freebirdflyinthesky.de5.net` |
 | `MAILGUN_FROM` | `站点名 <postmaster@域名>` | 发件人显示名与地址 |
 | `MAILGUN_API_BASE` | `https://api.mailgun.net` | 美国区 API；欧盟区改为 `https://api.eu.mailgun.net` |
 | `API_PUBLIC_URL` | `https://freebird-blog-backend.app.workbuddy.host` | 退订链接使用的后端公网地址 |
@@ -104,7 +104,8 @@ GitHub Pages 只能托管静态文件，动态能力由独立 Node 服务提供�
 - 后台「邮件通知」面板显示发信配置、有效订阅者数量与待通知文章数，可发送测试邮件，也可用「发送最新文章」按钮强制向全部有效订阅者推送最新一篇；文章列表中的「邮件通知」按钮可对单篇补发或重发。
 - 每封邮件包含 `List-Unsubscribe` / `List-Unsubscribe-Post` 头与正文退订链接；退订页由后端 `/unsubscribe?token=…` 直接渲染，不依赖 JavaScript。重复订阅会重新激活原记录。
 - 配置优先级：环境变量 > `data/mail.config.json`。该文件已加入 `.gitignore`，静态服务禁止访问 `/data`，备份与快照也不包含它。
-- **Mailgun 沙箱域名只能投递到 Sandbox → Authorized Recipients 中列出的地址**。要向任意订阅者发信，需在 Mailgun 验证自有域名，并替换 `MAILGUN_DOMAIN` 与 `MAILGUN_FROM`。
+- 发信域名 `freebirdflyinthesky.de5.net` 已在 Mailgun 完成验证（SPF、DKIM `krs._domainkey`、tracking CNAME、收信 MX 均 valid，域名状态 active），可向任意邮箱投递。
+- Mailgun 的 sandbox 域名只能投递到 Sandbox → Authorized Recipients 中列出的地址，仅作备用；切换域名时同时修改 `MAILGUN_DOMAIN` 与 `MAILGUN_FROM`。
 - 发信失败不会回滚文章发布；错误写入服务端日志，可在后台手动补发。
 
 ## 目录结构
