@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [master, main]
+  # 每天重建一次静态 RSS / sitemap / 降级快照，避免只改后端数据时订阅源长期滞后。
+  schedule:
+    - cron: '20 18 * * *'
   workflow_dispatch:
 
 permissions:
@@ -37,6 +40,8 @@ jobs:
           SITE_URL: https://hamfreebird.github.io
           SITE_API: https://freebird-blog-backend.app.workbuddy.host
           API_SHARECODE: APC5TNO3YU
+          # 定时构建要求后端可用；拿不到数据时中止，避免发布空 RSS / 空快照。
+          STRICT_API: ${{ github.event_name == 'schedule' && '1' || '0' }}
 
       # 按运行尝试次数命名：重跑失败作业时不会与上一次的 artifact 重名。
       - name: Upload artifact

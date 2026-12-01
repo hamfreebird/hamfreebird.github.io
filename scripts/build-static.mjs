@@ -41,6 +41,11 @@ try {
   console.warn(`[build-static] API 不可达，沿用已有快照：${error.message}`);
 }
 
+if (process.env.STRICT_API === '1' && source !== 'api') {
+  console.error('[build-static] 定时构建需要后端数据，本次未获取成功，已中止以避免发布空 RSS / 空快照。');
+  process.exit(1);
+}
+
 fs.mkdirSync(path.dirname(snapshotPath), { recursive: true });
 fs.writeFileSync(snapshotPath, `${JSON.stringify({ site, posts }, null, 2)}\n`);
 

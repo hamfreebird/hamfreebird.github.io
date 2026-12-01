@@ -64,6 +64,7 @@ ADMIN_PASSWORD='your-strong-password' npm start
 1. 仓库已包含 `.github/workflows/pages.yml`，推送到 `master` 或 `main` 后会自动构建并部署静态站点。
 2. 在仓库 **Settings → Pages → Build and deployment** 中，将 Source 设为 **GitHub Actions**。
 3. 站点静态资源位于仓库根目录，工作流只会复制 `index.html` 等页面、`assets/` 与 `content/` 到 Pages；`server/` 与 `data/` 不会发布。
+4. 静态 `rss.xml` / `sitemap.xml` 在构建时根据后端数据生成。工作流每天 18:20 UTC（次日 02:20 CST）定时重建一次；若后端不可达，该次定时构建会中止，避免发布空订阅源或空快照。页脚「RSS 订阅」始终指向实时后端 feed，`/rss.xml` 为构建期快照。
 
 ### 静态资源缓存与版本号
 
