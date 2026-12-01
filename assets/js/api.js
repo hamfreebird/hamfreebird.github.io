@@ -165,6 +165,9 @@ export const api = {
   async newsletterStatus(token) {
     return request('/api/newsletter/status', { method: 'POST', body: { _method: 'GET' }, headers: { Authorization: `Bearer ${token}` } });
   },
+  async sendLatestNewsletter(token) {
+    return request('/api/newsletter/send-latest', { method: 'POST', body: {}, headers: { Authorization: `Bearer ${token}` } });
+  },
   async testNewsletter(token) {
     return request('/api/newsletter/test', { method: 'POST', body: {}, headers: { Authorization: `Bearer ${token}` } });
   },

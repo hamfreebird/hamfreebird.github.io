@@ -597,6 +597,14 @@ export async function handleApi(req, res, url) {
       }), true;
     }
 
+    if (pathname === '/api/newsletter/send-latest' && req.method === 'POST') {
+      if (!isAdmin) return fail(res, 401, '请先登录'), true;
+      const latest = db.prepare("SELECT id, title FROM posts WHERE status='published' ORDER BY COALESCE(published_at, created_at) DESC, id DESC LIMIT 1").get();
+      if (!latest) return fail(res, 404, '还没有已发布文章'), true;
+      const result = await notifyPost(latest.id, { force: true });
+      return json(res, 200, { ok: Boolean(result.ok), post: { id: latest.id, title: latest.title }, ...result }), true;
+    }
+
     if (pathname === '/api/newsletter/test' && req.method === 'POST') {
       if (!isAdmin) return fail(res, 401, '请先登录'), true;
       if (!mailConfigured()) return fail(res, 409, '邮件服务未配置'), true;

@@ -280,6 +280,13 @@ await check('邮件未配置时补发通知安全跳过', async () => {
   assert(notify.body.skipped === 'mail-not-configured', `期望安全跳过，实际：${JSON.stringify(notify.body)}`);
 });
 
+await check('一键发送最新文章接口', async () => {
+  const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
+  const r = await json('/api/newsletter/send-latest', { method: 'POST', headers, body: '{}' });
+  assert(r.status === 200, `接口异常：${r.status}`);
+  assert(r.body.skipped === 'mail-not-configured', `期望安全跳过，实际：${JSON.stringify(r.body)}`);
+});
+
 await new Promise((resolve) => server.close(resolve));
 closeDb();
 try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* 临时文件可稍后清理 */ }

@@ -1,6 +1,6 @@
-import { api } from './api.js?v=20261130f';
-import { mountShell, birdIcon, escapeHtml, formatDate, toast } from './common.js?v=20261130f';
-import { initEditor } from './editor.js?v=20261130f';
+import { api } from './api.js?v=20261201a';
+import { mountShell, birdIcon, escapeHtml, formatDate, toast } from './common.js?v=20261201a';
+import { initEditor } from './editor.js?v=20261201a';
 
 mountShell('');
 const root = document.getElementById('adminRoot');
@@ -58,6 +58,7 @@ function dashboardHtml() {
     <h2>邮件通知</h2>
     <p class="muted" id="mailStatus" style="margin:0 0 12px">正在检查邮件服务…</p>
     <div class="admin-actions">
+      <button class="mini-btn" id="sendLatestMailBtn">发送最新文章</button>
       <button class="mini-btn" id="testMailBtn">发送测试邮件</button>
       <button class="mini-btn" id="refreshMailBtn">刷新状态</button>
     </div>
@@ -338,6 +339,20 @@ function bindDashboard() {
     }
   }
   document.getElementById('refreshMailBtn')?.addEventListener('click', loadNewsletterStatus);
+  document.getElementById('sendLatestMailBtn')?.addEventListener('click', async (event) => {
+    if (!confirm('向所有有效订阅者强制发送最新一篇文章？已通知过的文章也会重发。')) return;
+    const btn = event.currentTarget;
+    btn.disabled = true;
+    try {
+      const result = await api.sendLatestNewsletter(token);
+      if (result.skipped === 'mail-not-configured') toast('邮件服务未配置');
+      else if (result.skipped === 'no-subscribers') toast('暂无有效订阅者');
+      else if (result.skipped === 'not-published') toast('还没有已发布文章');
+      else toast(`${result.post?.title ? `《${result.post.title}》` : '最新文章'}已发送 ${result.sent} 封${result.failed ? `，失败 ${result.failed} 封` : ''}`);
+      loadNewsletterStatus();
+    } catch (error) { toast(error.message); }
+    finally { btn.disabled = false; }
+  });
   document.getElementById('testMailBtn')?.addEventListener('click', async (event) => {
     const btn = event.currentTarget;
     btn.disabled = true;

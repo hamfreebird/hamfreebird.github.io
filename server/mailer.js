@@ -26,7 +26,8 @@ export function mailConfig() {
     from,
     apiBase: String(process.env.MAILGUN_API_BASE || file.apiBase || 'https://api.mailgun.net').replace(/\/+$/, ''),
     site: String(process.env.SITE_URL || file.site || settings.pages || 'https://hamfreebird.github.io').replace(/\/+$/, ''),
-    publicUrl: String(process.env.API_PUBLIC_URL || file.publicUrl || 'https://freebird-blog-backend.app.workbuddy.host').replace(/\/+$/, '')
+    publicUrl: String(process.env.API_PUBLIC_URL || file.publicUrl || 'https://freebird-blog-backend.app.workbuddy.host').replace(/\/+$/, ''),
+    sharecode: String(process.env.API_SHARECODE || file.sharecode || 'APC5TNO3YU').trim()
   };
 }
 
@@ -77,7 +78,8 @@ export function newsletterContent(post, subscriber) {
   const cfg = mailConfig();
   const siteName = getSettings().name || 'freebird的自留地';
   const url = `${cfg.site}/post.html?slug=${encodeURIComponent(post.slug)}`;
-  const unsubscribeUrl = `${cfg.publicUrl}/unsubscribe?token=${encodeURIComponent(subscriber.token)}`;
+  const share = cfg.sharecode ? `&sharecode=${encodeURIComponent(cfg.sharecode)}` : '';
+  const unsubscribeUrl = `${cfg.publicUrl}/unsubscribe?token=${encodeURIComponent(subscriber.token)}${share}`;
   const title = escapeHtml(post.title || '新文章');
   const excerpt = escapeHtml(post.excerpt || '');
   const subject = `新文章：${post.title || '来自 freebird 的更新'}`;
