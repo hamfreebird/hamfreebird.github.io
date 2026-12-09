@@ -26,19 +26,49 @@ const site = base.site || {};
 let posts = Array.isArray(base.posts) ? base.posts : [];
 let source = 'snapshot';
 
-try {
-  const response = await fetch(`${API}/api/posts?sharecode=${encodeURIComponent(SHARE)}&limit=50`, {
-    signal: AbortSignal.timeout(15000)
-  });
-  if (response.ok) {
-    const data = await response.json();
-    if (Array.isArray(data.items)) {
-      posts = data.items;
-      source = 'api';
+// 单次请求超时与总尝试次数：托管网关偶发抖动（连接重置 / 冷启动）不应让整次构建失败。
+const API_TIMEOUT = Number(process.env.API_TIMEOUT_MS || 12000);
+const API_ATTEMPTS = Math.max(1, Number(process.env.API_ATTEMPTS || 3));
+const RETRY_DELAY = Number(process.env.API_RETRY_DELAY_MS || 3000);
+
+const describeError = (error) => {
+  const code = error?.cause?.code || error?.code;
+  return code ? `${error.message} (${code})` : error.message;
+};
+
+const url = `${API}/api/posts?sharecode=${encodeURIComponent(SHARE)}&limit=50`;
+let lastError = '未发起请求';
+
+for (let attempt = 1; attempt <= API_ATTEMPTS; attempt += 1) {
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(API_TIMEOUT) });
+    if (!response.ok) {
+      lastError = `HTTP ${response.status}`;
+      // 4xx 多为鉴权或路径问题，重试无意义；408 / 429 / 5xx 仍有重试价值。
+      const retryable = response.status >= 500 || response.status === 408 || response.status === 429;
+      if (!retryable) break;
+    } else {
+      const data = await response.json();
+      if (Array.isArray(data.items)) {
+        posts = data.items;
+        source = 'api';
+        break;
+      }
+      lastError = '响应中缺少 items 数组';
     }
+  } catch (error) {
+    lastError = describeError(error);
   }
-} catch (error) {
-  console.warn(`[build-static] API 不可达，沿用已有快照：${error.message}`);
+
+  if (attempt < API_ATTEMPTS) {
+    const wait = RETRY_DELAY * attempt;
+    console.warn(`[build-static] 第 ${attempt}/${API_ATTEMPTS} 次拉取失败：${lastError}，${wait / 1000}s 后重试`);
+    await new Promise((resolve) => setTimeout(resolve, wait));
+  }
+}
+
+if (source !== 'api') {
+  console.warn(`[build-static] API 不可达，沿用已有快照：${lastError}`);
 }
 
 if (process.env.STRICT_API === '1' && source !== 'api') {
