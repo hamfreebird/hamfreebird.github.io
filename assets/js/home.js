@@ -1,11 +1,11 @@
-import { api } from './api.js?v=20261224a';
-import { mountShell, mountSidebar, birdIcon, escapeHtml, formatDate, observeReveal } from './common.js?v=20261224a';
-import { hydrateCovers, mountHeroGalaxy } from './fractal.js?v=20261224a';
+import { api } from './api.js?v=20261224b';
+import { mountShell, mountSidebar, featherIcon, escapeHtml, formatDate, observeReveal } from './common.js?v=20261224b';
+import { hydrateCovers, mountHeroFireflies } from './fractal.js?v=20261224b';
 
 mountShell('home');
 mountSidebar();
-mountHeroGalaxy(document.getElementById('heroGalaxy'));
-document.getElementById('emptyBird').innerHTML = birdIcon();
+mountHeroFireflies(document.getElementById('heroFireflies'));
+document.getElementById('emptyBird').innerHTML = featherIcon();
 
 const grid = document.getElementById('postGrid');
 const empty = document.getElementById('emptyState');

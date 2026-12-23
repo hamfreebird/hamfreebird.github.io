@@ -1,8 +1,8 @@
-import { api } from './api.js?v=20261224a';
-import { mountShell, birdIcon, escapeHtml, formatDate, toast, observeReveal } from './common.js?v=20261224a';
-import { renderContent } from './markdown.js?v=20261224a';
-import { cleanHtml } from './editor.js?v=20261224a';
-import { hydrateCovers } from './fractal.js?v=20261224a';
+import { api } from './api.js?v=20261224b';
+import { mountShell, featherIcon, escapeHtml, formatDate, toast, observeReveal } from './common.js?v=20261224b';
+import { renderContent } from './markdown.js?v=20261224b';
+import { cleanHtml } from './editor.js?v=20261224b';
+import { hydrateCovers } from './fractal.js?v=20261224b';
 
 mountShell('');
 const root = document.getElementById('articleRoot');
@@ -17,12 +17,12 @@ function commentHtml(c) {
 
 (async () => {
   if (!slug) {
-    root.innerHTML = `<div class="empty">${birdIcon()}<h3>缺少文章标识</h3><p>请从文章列表进入。</p><a class="btn btn-ghost" href="index.html">返回首页</a></div>`;
+    root.innerHTML = `<div class="empty">${featherIcon()}<h3>缺少文章标识</h3><p>请从文章列表进入。</p><a class="btn btn-ghost" href="index.html">返回首页</a></div>`;
     return;
   }
   const data = await api.getPost(slug);
   if (!data) {
-    root.innerHTML = `<div class="empty">${birdIcon()}<h3>这篇文章飞走了</h3><p>它可能已被删除，或尚未发布。</p><a class="btn btn-ghost" href="archive.html">查看归档</a></div>`;
+    root.innerHTML = `<div class="empty">${featherIcon()}<h3>这篇文章飞走了</h3><p>它可能已被删除，或尚未发布。</p><a class="btn btn-ghost" href="archive.html">查看归档</a></div>`;
     return;
   }
   const p = data.post;
@@ -81,7 +81,7 @@ function commentHtml(c) {
     <div class="article-body reveal">${cleanHtml(renderContent(p.content, p.format))}</div>
     <div class="article-tags">${(p.tags || []).map((t) => `<a class="tag" href="archive.html?tag=${encodeURIComponent(t)}">#${escapeHtml(t)}</a>`).join('')}</div>
     <section class="comments">
-      <h3>${birdIcon('bird-small')} 留言 <span class="muted" style="font-size:13px">（${(p.comments || []).length}）</span></h3>
+      <h3>${featherIcon('mini')} 留言 <span class="muted" style="font-size:13px">（${(p.comments || []).length}）</span></h3>
       <form class="comment-form" id="commentForm">
         <div class="row"><input class="input" name="author" placeholder="你的名字" maxlength="40" required>
           <input class="input" name="email" type="email" placeholder="邮箱（可选，不公开）"></div>

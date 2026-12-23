@@ -1,6 +1,6 @@
-import { api } from './api.js?v=20261224a';
-import { mountShell, birdIcon, escapeHtml, formatDate, toast } from './common.js?v=20261224a';
-import { initEditor } from './editor.js?v=20261224a';
+import { api } from './api.js?v=20261224b';
+import { mountShell, featherIcon, escapeHtml, formatDate, toast } from './common.js?v=20261224b';
+import { initEditor } from './editor.js?v=20261224b';
 
 mountShell('');
 const root = document.getElementById('adminRoot');
@@ -16,7 +16,7 @@ let autosaveTimer = null;
 
 function renderLogin(note = '') {
   root.innerHTML = `<div class="login-card">
-    ${birdIcon()}
+    ${featherIcon()}
     <h1>进入自留地</h1>
     <p>${note || '管理后台需要管理员身份验证'}</p>
     <form class="editor" id="loginForm">

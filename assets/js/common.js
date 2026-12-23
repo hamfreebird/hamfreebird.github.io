@@ -1,5 +1,5 @@
-import { api } from './api.js?v=20261224a';
-import { hydrateFractals, ornamentSVG } from './fractal.js?v=20261224a';
+import { api } from './api.js?v=20261224b';
+import { hydrateFractals, ornamentSVG } from './fractal.js?v=20261224b';
 
 const CFG = window.FREEBIRD_CONFIG || {};
 export const EMAIL = CFG.EMAIL || 'freebirdflyinthesky@outlook.com';
@@ -10,28 +10,57 @@ const RSS_URL = CFG.API_BASE
   : 'rss.xml';
 const THEME_KEY = 'freebird-theme';
 
-/* ---------------- 分形递归鸟 ----------------
-   双翼由 2 级谢尔宾斯基三角（递归挖空）构成，身体 / 头 / 喙为方块与菱形，
-   与站点的分形母题保持一致。 */
-function sierpinski(points, depth = 1) {
-  if (depth <= 0) return [points];
-  const [a, b, c] = points;
-  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-  const ab = mid(a, b), bc = mid(b, c), ca = mid(c, a);
-  return [[a, ab, ca], [ab, b, bc], [ca, bc, c]];
+/* ---------------- 分形羽毛（递归羽枝线稿） ----------------
+   斜向羽轴（羽柄在左下、羽尖在右上），两侧羽枝按羽毛轮廓递短，
+   每条羽枝再二分出更短的小羽枝（1 级递归）；小尺寸用简化版（无小羽枝）。 */
+function buildFeather(barbs, sub) {
+  const P0 = [9, 58], C1 = [25, 27], P2 = [57, 7];          // 右上→左下微弧的细长羽轴
+  const B = (t) => [
+    (1 - t) ** 2 * P0[0] + 2 * (1 - t) * t * C1[0] + t * t * P2[0],
+    (1 - t) ** 2 * P0[1] + 2 * (1 - t) * t * C1[1] + t * t * P2[1]
+  ];
+  const T = (t) => [
+    2 * (1 - t) * (C1[0] - P0[0]) + 2 * t * (P2[0] - C1[0]),
+    2 * (1 - t) * (C1[1] - P0[1]) + 2 * t * (P2[1] - C1[1])
+  ];
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const lines = [];
+  const add = (x1, y1, x2, y2, cls) =>
+    lines.push(`<path class="${cls}" d="M${r1(x1)} ${r1(y1)}L${r1(x2)} ${r1(y2)}"/>`);
+  const barb = (x, y, dx, dy, len, level) => {
+    add(x, y, x + dx * len, y + dy * len, level > 0 ? 'barb' : 'barb-sub');
+    if (level <= 0) return;
+    for (const s of [0.42, 0.7]) {
+      for (const side of [-1, 1]) {
+        const a = side * 0.72;
+        const rx = dx * Math.cos(a) - dy * Math.sin(a);
+        const ry = dx * Math.sin(a) + dy * Math.cos(a);
+        barb(x + dx * len * s, y + dy * len * s, rx, ry, len * (0.46 - s * 0.16), level - 1);
+      }
+    }
+  };
+  for (const t of barbs) {
+    const [px, py] = B(t);
+    const [tx, ty] = T(t);
+    const tl = Math.hypot(tx, ty) || 1;
+    const ux = tx / tl, uy = ty / tl;
+    const nx = -uy, ny = ux;
+    const len = 13.2 * Math.pow(Math.max(0, Math.sin(Math.PI * (0.12 + 0.8 * t))), 0.9); // 更细长
+    for (const side of [-1, 1]) {
+      const dx = ux * 0.73 + nx * side * 0.68;             // 羽枝更贴向羽尖，轮廓更修长
+      const dy = uy * 0.73 + ny * side * 0.68;
+      barb(px, py, dx, dy, len * (side === 1 ? 1 : 0.92), sub);
+    }
+  }
+  return `<path class="shaft" d="M6.5 60.5 Q${C1[0]} ${C1[1]} ${P2[0]} ${P2[1]}"/>${lines.join('')}`;
 }
-const triD = (tri) => `<path d="M${tri.map((p) => p.map((n) => Math.round(n * 10) / 10).join(' ')).join('L')}Z"/>`;
-const WING_LEFT = sierpinski([[15.8, 17.6], [1.8, 4.4], [12.8, 5.2]], 1).map(triD).join('');
-const WING_RIGHT = sierpinski([[16.6, 17.6], [30.2, 5.0], [19.8, 4.4]], 1).map(triD).join('');
+const FEATHER_FULL = buildFeather([0.17, 0.27, 0.37, 0.47, 0.57, 0.67, 0.77, 0.86, 0.94], 1);
+const FEATHER_MINI = buildFeather([0.2, 0.34, 0.48, 0.62, 0.76, 0.88], 0);
 
-export const birdIcon = (cls = '') => `
-<svg class="bird ${cls}" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-  <g class="wing left" fill="currentColor">${WING_LEFT}</g>
-  <g class="wing right" fill="currentColor" opacity=".66">${WING_RIGHT}</g>
-  <path d="M16.2 16.4 18.9 19.2 16.2 27.4 13.5 19.2Z" fill="currentColor"/>
-  <rect x="16" y="11.2" width="3.6" height="3.6" fill="currentColor"/>
-  <path d="M19.6 12 23.4 13.3 19.6 14.7Z" fill="currentColor"/>
-</svg>`;
+export const featherIcon = (cls = '') => {
+  const mini = /mini|small/.test(cls);
+  return `<svg class="feather${mini ? ' feather--mini' : ''}${cls ? ` ${cls}` : ''}" viewBox="0 0 64 64" fill="none" aria-hidden="true"><g class="plume">${mini ? FEATHER_MINI : FEATHER_FULL}</g></svg>`;
+};
 
 export const starIcon = (cls = '') => `
 <svg class="star-icon ${cls}" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -98,23 +127,6 @@ function initTheme() {
   });
 }
 
-/* ---------------- 背景（几何化装饰） ---------------- */
-function buildSky() {
-  const stars = Array.from({ length: 56 }, () => {
-    const left = Math.random() * 100;
-    const top = Math.random() * 100;
-    const size = (2 + Math.random() * 4).toFixed(1);
-    const dur = (2.6 + Math.random() * 5).toFixed(1);
-    return `<i class="star" style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;--s:${size}px;--dur:${dur}s;animation-delay:${(Math.random() * 5).toFixed(1)}s"></i>`;
-  }).join('');
-  const wind = Array.from({ length: 8 }, (_, i) =>
-    `<i class="wind" style="top:${8 + i * 11}%;--dur:${(11 + i * 2.4).toFixed(1)}s;--delay:-${(i * 2.7).toFixed(1)}s"></i>`).join('');
-  return `<div class="sky" aria-hidden="true">
-    <div class="geo g1"></div><div class="geo g2"></div><div class="geo g3"></div>
-    <div class="stars">${stars}</div>${wind}
-  </div>`;
-}
-
 /* ---------------- 头部 ---------------- */
 function buildHeader(active) {
   const links = [
@@ -179,7 +191,7 @@ export async function mountSidebar() {
   aside.innerHTML = `
     <section class="widget profile">
       <span class="avatar-fractal" data-fractal="snowflake" data-level="1" aria-hidden="true"></span>
-      <div class="avatar">${birdIcon()}</div>
+      <div class="avatar">${featherIcon()}</div>
       <h3>freebird</h3>
       <div class="profile-tag">freebird fly in the sky~</div>
       <p class="profile-bio">一块留给风、文字与自由的空地。偶尔飞行，常常记录。</p>
@@ -413,13 +425,13 @@ function initMisc() {
 }
 
 export function mountShell(activePage = '') {
-  document.body.insertAdjacentHTML('afterbegin', `<a class="skip-link" href="#main">跳到主内容</a>${buildSky()}`);
+  document.body.insertAdjacentHTML('afterbegin', '<a class="skip-link" href="#main">跳到主内容</a>');
   const headerSlot = document.getElementById('shell-header');
   const footerSlot = document.getElementById('shell-footer');
   if (headerSlot) headerSlot.outerHTML = buildHeader(activePage) + `
     <div class="loader" id="loader"><div class="loader-inner">
       <span class="loader-snow" aria-hidden="true">${ornamentSVG('snowflake', 1)}</span>
-      ${birdIcon('loader-bird')}
+      ${featherIcon('loader-feather')}
       <div class="loader-title">${SITE}</div><div class="loader-line"></div>
     </div></div>
     <div class="page-transition" id="pageTransition"><span class="transition-mark">${starIcon()}</span></div>

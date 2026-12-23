@@ -1,9 +1,9 @@
-import { api } from './api.js?v=20261224a';
-import { mountShell, mountSidebar, birdIcon, escapeHtml, formatDate, observeReveal } from './common.js?v=20261224a';
+import { api } from './api.js?v=20261224b';
+import { mountShell, mountSidebar, featherIcon, escapeHtml, formatDate, observeReveal } from './common.js?v=20261224b';
 
 mountShell('archive');
 mountSidebar();
-document.getElementById('archiveBird').innerHTML = birdIcon();
+document.getElementById('archiveBird').innerHTML = featherIcon();
 const list = document.getElementById('archiveList');
 const empty = document.getElementById('archiveEmpty');
 const tagBar = document.getElementById('tagBar');
