@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f7fd">
+  <meta name="theme-color" content="#f5f7fb">
   <meta name="robots" content="noindex, nofollow">
   <title>管理后台 · freebird的自留地</title>
   <script>
@@ -14,24 +14,24 @@
         var mode = saved || (prefersDark ? 'dark' : 'light');
         document.documentElement.dataset.theme = mode;
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', mode === 'dark' ? '#0a1222' : '#f4f7fd');
+        if (meta) meta.setAttribute('content', mode === 'dark' ? '#070b14' : '#f5f7fb');
       } catch (e) { document.documentElement.dataset.theme = 'light'; }
     })();
   </script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="assets/css/main.css?v=20261201a">
+  <link rel="stylesheet" href="assets/css/main.css?v=20261224a">
 </head>
 <body>
   <noscript>
-    <div style="max-width:720px;margin:16px auto;padding:12px 18px;border-radius:12px;border:1px solid rgba(217,164,65,.45);background:rgba(217,164,65,.14);color:inherit;font-size:13px;line-height:1.7;text-align:center;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">本站的导航与文章列表依赖 JavaScript，请在浏览器中启用后刷新页面。</div>
+    <div style="max-width:720px;margin:16px auto;padding:12px 18px;border-radius:0;border:1px solid rgba(94,114,228,.45);background:rgba(94,114,228,.1);color:inherit;font-size:13px;line-height:1.7;text-align:center;font-family:ui-monospace,Consolas,'Microsoft YaHei',monospace">本站的导航与文章列表依赖 JavaScript，请在浏览器中启用后刷新页面。</div>
   </noscript>
-  <div id="bootNotice" hidden style="max-width:720px;margin:16px auto;padding:12px 18px;border-radius:12px;border:1px solid rgba(217,164,65,.45);background:rgba(217,164,65,.14);color:inherit;font-size:13px;line-height:1.7;text-align:center;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">页面脚本未能加载，请强制刷新（Ctrl / Cmd + Shift + R）后重试。</div>
+  <div id="bootNotice" hidden style="max-width:720px;margin:16px auto;padding:12px 18px;border-radius:0;border:1px solid rgba(94,114,228,.45);background:rgba(94,114,228,.1);color:inherit;font-size:13px;line-height:1.7;text-align:center;font-family:ui-monospace,Consolas,'Microsoft YaHei',monospace">页面脚本未能加载，请强制刷新（Ctrl / Cmd + Shift + R）后重试。</div>
 
   <div id="shell-header"></div>
   <main id="main"><div id="adminRoot" class="admin-shell"></div></main>
   <div id="shell-footer"></div>
-  <script src="assets/js/config.js?v=20261201a"></script>
-  <script type="module" src="assets/js/admin.js?v=20261201a"></script>
+  <script src="assets/js/config.js?v=20261224a"></script>
+  <script type="module" src="assets/js/admin.js?v=20261224a"></script>
   <script>
     window.addEventListener('load', function () {
       setTimeout(function () {

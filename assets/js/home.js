@@ -1,8 +1,10 @@
-import { api } from './api.js?v=20261201a';
-import { mountShell, mountSidebar, birdIcon, escapeHtml, formatDate, observeReveal } from './common.js?v=20261201a';
+import { api } from './api.js?v=20261224a';
+import { mountShell, mountSidebar, birdIcon, escapeHtml, formatDate, observeReveal } from './common.js?v=20261224a';
+import { hydrateCovers, mountHeroGalaxy } from './fractal.js?v=20261224a';
 
 mountShell('home');
 mountSidebar();
+mountHeroGalaxy(document.getElementById('heroGalaxy'));
 document.getElementById('emptyBird').innerHTML = birdIcon();
 
 const grid = document.getElementById('postGrid');
@@ -14,9 +16,7 @@ function card(p, index) {
   const cover = ['dawn', 'night', 'code', 'autumn'].includes(p.cover) ? p.cover : 'default';
   const url = `post.html?slug=${encodeURIComponent(p.slug)}`;
   return `<article class="post-card reveal" data-delay="${index % 3}">
-    <a href="${url}" class="cover" data-cover="${cover}" aria-hidden="true" tabindex="-1">
-      <span class="cover-bird">${birdIcon('bird-small')}</span>
-    </a>
+    <a href="${url}" class="cover" data-cover="${cover}" aria-hidden="true" tabindex="-1"></a>
     <div class="post-body">
       <div class="post-meta">
         ${p.featured ? '<span class="pin">置顶</span>' : ''}
@@ -42,6 +42,7 @@ async function loadPosts() {
   if (activeTag) params.tag = activeTag;
   const data = await api.listPosts(params);
   grid.innerHTML = data.items.map(card).join('');
+  hydrateCovers(grid);
   empty.hidden = data.items.length > 0;
   observeReveal();
 }

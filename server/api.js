@@ -278,13 +278,13 @@ function unsubscribePage({ title, message, ok }) {
 <style>
   :root{color-scheme:light}
   body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#eef2f9;color:#16223a;
-    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;}
-  .card{width:100%;max-width:440px;padding:38px 30px;border-radius:20px;background:#fff;border:1px solid #e3e9f4;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'PingFang SC','Microsoft YaHei',monospace;}
+  .card{width:100%;max-width:440px;padding:38px 30px;border-radius:0;background:#fff;border:1px solid #e3e9f4;
     box-shadow:0 20px 50px rgba(50,50,93,.1);text-align:center;}
-  .mark{width:42px;height:42px;border-radius:12px;display:inline-grid;place-items:center;background:${accent}1a;color:${accent};font-size:20px;font-weight:700;}
+  .mark{width:42px;height:42px;border-radius:0;display:inline-grid;place-items:center;background:${accent}1a;color:${accent};font-size:20px;font-weight:700;}
   h1{font-size:22px;margin:16px 0 8px;letter-spacing:-.02em;}
   p{font-size:14px;line-height:1.8;color:#5f6e88;margin:0 0 22px;}
-  a{display:inline-block;padding:10px 20px;border-radius:10px;background:#5e72e4;color:#fff;text-decoration:none;font-size:13.5px;font-weight:600;}
+  a{display:inline-block;padding:10px 20px;border-radius:0;background:#5e72e4;color:#fff;text-decoration:none;font-size:13.5px;font-weight:600;}
   small{display:block;margin-top:18px;color:#94a1b6;font-size:11.5px;}
   @media (prefers-color-scheme: dark){
     body{background:#080d18;color:#edf4ff}
@@ -297,7 +297,7 @@ function unsubscribePage({ title, message, ok }) {
   <h1>${escapeXml(title)}</h1>
   <p>${escapeXml(message)}</p>
   <a href="${escapeXml(site)}">返回 freebird的自留地</a>
-  <small>fly free, write true</small>
+  <small>freebird fly in the sky~</small>
 </div></body></html>`;
 }
 

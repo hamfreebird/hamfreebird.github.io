@@ -1,7 +1,8 @@
-import { api } from './api.js?v=20261201a';
-import { mountShell, birdIcon, escapeHtml, formatDate, toast, observeReveal } from './common.js?v=20261201a';
-import { renderContent } from './markdown.js?v=20261201a';
-import { cleanHtml } from './editor.js?v=20261201a';
+import { api } from './api.js?v=20261224a';
+import { mountShell, birdIcon, escapeHtml, formatDate, toast, observeReveal } from './common.js?v=20261224a';
+import { renderContent } from './markdown.js?v=20261224a';
+import { cleanHtml } from './editor.js?v=20261224a';
+import { hydrateCovers } from './fractal.js?v=20261224a';
 
 mountShell('');
 const root = document.getElementById('articleRoot');
@@ -76,7 +77,7 @@ function commentHtml(c) {
       <div class="post-meta"><span>${escapeHtml(p.category)}</span><i class="dot"></i>
         <time>${formatDate(p.publishedAt)}</time><i class="dot"></i><span>${p.readMinutes || 3} 分钟阅读</span></div>
     </header>
-    <div class="article-cover reveal" data-cover="${cover}"><span class="article-bird">${birdIcon()}</span></div>
+    <div class="article-cover reveal" data-cover="${cover}"></div>
     <div class="article-body reveal">${cleanHtml(renderContent(p.content, p.format))}</div>
     <div class="article-tags">${(p.tags || []).map((t) => `<a class="tag" href="archive.html?tag=${encodeURIComponent(t)}">#${escapeHtml(t)}</a>`).join('')}</div>
     <section class="comments">
@@ -91,6 +92,7 @@ function commentHtml(c) {
       <div class="comment-list" id="commentList">${(p.comments || []).map(commentHtml).join('') ||
         '<div class="dim" style="font-size:13px">还没有留言，来当第一只飞过的鸟。</div>'}</div>
     </section>`;
+  hydrateCovers(root);
   observeReveal();
   if (api.configured) api.recordView(p.id);
 

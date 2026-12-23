@@ -1,6 +1,6 @@
 # freebird的自留地
 
-一个现代化的双主题个人博客项目：**GitHub Pages 静态前端 + 零依赖 Node.js 后端**。视觉层参考 Argon 主题的玻璃拟态语言，浅色为默认、深色延续夜空气质。
+一个现代化的双主题个人博客项目：**GitHub Pages 静态前端 + 零依赖 Node.js 后端**。视觉层为数学艺术极简主题（Calculus Paper）：以分形递归（龙曲线 / H 树 / 科赫雪花）为母题的线稿与靛蓝→青渐变面、全站直角、全局等宽字体栈；浅色为冷白纸面、深色为夜蓝墨黑，两套主题均由 CSS 变量驱动。
 
 - 线上站点：<https://hamfreebird.github.io>
 - 个人仓库：<https://github.com/hamfreebird/hamfreebird.github.io>
@@ -14,11 +14,11 @@
 
 - 首页、文章页、归档页、关于页、后台管理页、404 页
 - 浅色 / 深色双主题（默认跟随系统，可手动切换并记忆）、响应式布局、系统级「减少动态效果」适配
-- 布局：固定磨砂导航、横幅与卡片叠压、主栏文章列表 + 粘性侧栏（作者卡、最近文章、标签云、订阅）
-- 主题动效：望远镜恒星衍射星芒、星系轨道同向差速运行、风流与极光背景、星尘闪烁、羽毛拖尾、页面转场、阅读进度条、滚动渐入与数字滚动
+- 布局：直角网格导航、带坐标刻度的横幅、主栏文章列表 + 粘性侧栏（作者卡、最近文章、标签云、订阅）
+- 主题动效：首屏交互式分形星系（旋转旋臂 + 递归龙曲线 / 雪花节点，鼠标靠近或滚动时展开更深层级）、几何渐变块与网格图纸背景、点阵星尘闪烁、流线虚线、几何碎片拖尾、菱形页面转场、阅读进度条、滚动渐入与数字滚动
 - Markdown 正文渲染（标题、列表、任务项、引用、代码块、表格、链接与图片），兼容既有 HTML 文章
 - 全局搜索、标签筛选、分页、留言、RSS、邮箱订阅（Mailgun 通知 + 一键退订）
-- 「free / bird」主题视觉贯穿品牌标识、文案、动效与交互反馈
+- 「freebird / 分形」主题视觉贯穿品牌标识、文案、动效与交互反馈：谢尔宾斯基分形鸟图标、分类分形封面（dawn→H 树、night→龙曲线、code→H 树网格、autumn→科赫雪花、default→递归路径），封面、侧栏雪花与关于页装饰在悬停时展开下一层递归
 
 **后端（Node.js 独立服务）**
 
@@ -76,10 +76,10 @@ ADMIN_PASSWORD='your-strong-password' npm start
 
 GitHub Pages 对静态资源有约 10 分钟的缓存（`Cache-Control: max-age=600`）。发布后，浏览器可能仍持有旧版 CSS / JS，与新版 HTML 混用，导致样式错乱或模块导入失败（页面只剩静态骨架）。
 
-因此 HTML 引用与 ES 模块 `import` 均带有统一的版本号（当前 `?v=20261201a`）。**修改 `assets/` 下的样式或脚本后，请同步提升所有 `?v=` 值**，确保新旧文件不会混用：
+因此 HTML 引用与 ES 模块 `import` 均带有统一的版本号（当前 `?v=20261224a`）。**修改 `assets/` 下的样式或脚本后，请同步提升所有 `?v=` 值**，确保新旧文件不会混用：
 
 ```bash
-grep -rl "20261201a" --include="*.html" --include="*.js" . | xargs sed -i 's/20261201a/20261201a/g'
+grep -rl "20261224a" --include="*.html" --include="*.js" . | xargs sed -i 's/20261224a/20261225a/g'
 ```
 
 页面另含 `<noscript>` 提示与 2.5 秒启动兜底：若模块未能执行，会显示“页面脚本未能加载”的刷新提示，而不是留下空白版面。
@@ -112,7 +112,8 @@ GitHub Pages 只能托管静态文件，动态能力由独立 Node 服务提供�
 
 ```text
 index.html / post.html / archive.html / about.html / admin.html / 404.html
-assets/css/main.css          双主题设计系统、玻璃拟态组件与全部动效
+assets/css/main.css          双主题设计系统（数学艺术极简：直角、等宽、网格图纸背景）
+assets/js/fractal.js         分形几何引擎：龙曲线 / H 树 / 科赫雪花、分类封面、首屏分形星系
 assets/js/config.js          站点与后端地址配置
 assets/js/api.js             前端 API 客户端（含静态回退）
 assets/js/common.js          全站外壳、主题切换、侧栏、搜索、转场
@@ -136,4 +137,4 @@ server/selftest.js           端到端自检
 
 ---
 
-freebird的自留地 · fly free · write true
+freebird的自留地 · freebird fly in the sky~

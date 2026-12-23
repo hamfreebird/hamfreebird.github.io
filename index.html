@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f7fd">
-  <meta name="description" content="freebird的自留地 —— fly free · write true。一个关于自由、代码与生活的自留地。">
-  <title>freebird的自留地 · fly free, write true</title>
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="freebird的自留地 —— freebird fly in the sky~。一个关于自由、代码与生活的自留地。">
+  <title>freebird的自留地 · freebird fly in the sky~</title>
   <script>
     (function () {
       try {
@@ -14,27 +14,27 @@
         var mode = saved || (prefersDark ? 'dark' : 'light');
         document.documentElement.dataset.theme = mode;
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', mode === 'dark' ? '#0a1222' : '#f4f7fd');
+        if (meta) meta.setAttribute('content', mode === 'dark' ? '#070b14' : '#f5f7fb');
       } catch (e) { document.documentElement.dataset.theme = 'light'; }
     })();
   </script>
   <link rel="alternate" type="application/rss+xml" title="freebird的自留地 RSS" href="rss.xml">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="assets/css/main.css?v=20261201a">
+  <link rel="stylesheet" href="assets/css/main.css?v=20261224a">
 </head>
 <body class="loading">
   <noscript>
-    <div style="max-width:720px;margin:16px auto;padding:12px 18px;border-radius:12px;border:1px solid rgba(217,164,65,.45);background:rgba(217,164,65,.14);color:inherit;font-size:13px;line-height:1.7;text-align:center;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">本站的导航与文章列表依赖 JavaScript，请在浏览器中启用后刷新页面。</div>
+    <div style="max-width:720px;margin:16px auto;padding:12px 18px;border-radius:0;border:1px solid rgba(94,114,228,.45);background:rgba(94,114,228,.1);color:inherit;font-size:13px;line-height:1.7;text-align:center;font-family:ui-monospace,Consolas,'Microsoft YaHei',monospace">本站的导航与文章列表依赖 JavaScript，请在浏览器中启用后刷新页面。</div>
   </noscript>
-  <div id="bootNotice" hidden style="max-width:720px;margin:16px auto;padding:12px 18px;border-radius:12px;border:1px solid rgba(217,164,65,.45);background:rgba(217,164,65,.14);color:inherit;font-size:13px;line-height:1.7;text-align:center;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">页面脚本未能加载，请强制刷新（Ctrl / Cmd + Shift + R）后重试。</div>
+  <div id="bootNotice" hidden style="max-width:720px;margin:16px auto;padding:12px 18px;border-radius:0;border:1px solid rgba(94,114,228,.45);background:rgba(94,114,228,.1);color:inherit;font-size:13px;line-height:1.7;text-align:center;font-family:ui-monospace,Consolas,'Microsoft YaHei',monospace">页面脚本未能加载，请强制刷新（Ctrl / Cmd + Shift + R）后重试。</div>
 
   <div id="shell-header"></div>
   <main id="main">
     <section class="hero">
       <div class="hero-inner wrap">
         <div>
-          <div class="hero-badge"><i></i> FREE · WILD · LIGHT</div>
-          <h1><span class="gradient">freebird</span><span class="small">的自留地 · fly free, write true</span></h1>
+          <div class="hero-badge"><i></i> freebird fly in the sky~</div>
+          <h1><span class="gradient">freebird</span><span class="small">的自留地</span></h1>
           <p class="hero-desc">一块留给风、文字与自由的空地。<br>偶尔飞行，常常记录；在这里，思想不必落地。</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#posts">开始探索
@@ -49,37 +49,10 @@
           </div>
         </div>
         <div class="hero-visual" aria-hidden="true">
-          <div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div>
-          <svg class="hero-star star-icon" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-            <defs>
-              <radialGradient id="starHalo" cx="60" cy="60" r="30" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stop-color="currentColor" stop-opacity=".9"/>
-                <stop offset=".14" stop-color="currentColor" stop-opacity=".55"/>
-                <stop offset=".44" stop-color="currentColor" stop-opacity=".16"/>
-                <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
-              </radialGradient>
-              <linearGradient id="spikeH" x1="6" y1="60" x2="114" y2="60" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stop-color="currentColor" stop-opacity="0"/>
-                <stop offset=".34" stop-color="currentColor" stop-opacity=".14"/>
-                <stop offset=".5" stop-color="currentColor" stop-opacity=".95"/>
-                <stop offset=".66" stop-color="currentColor" stop-opacity=".14"/>
-                <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
-              </linearGradient>
-              <linearGradient id="spikeV" x1="60" y1="6" x2="60" y2="114" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stop-color="currentColor" stop-opacity="0"/>
-                <stop offset=".34" stop-color="currentColor" stop-opacity=".14"/>
-                <stop offset=".5" stop-color="currentColor" stop-opacity=".95"/>
-                <stop offset=".66" stop-color="currentColor" stop-opacity=".14"/>
-                <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <circle cx="60" cy="60" r="30" fill="url(#starHalo)"/>
-            <g class="rays">
-              <path d="M6 60H114" stroke="url(#spikeH)" stroke-width="1.2"/>
-              <path d="M60 6V114" stroke="url(#spikeV)" stroke-width="1.2"/>
-            </g>
-            <circle class="core" cx="60" cy="60" r="4.2" fill="currentColor"/>
-          </svg>
+          <div class="hero-frame"></div>
+          <div class="hero-canvas-wrap"><canvas id="heroGalaxy"></canvas></div>
+          <span class="hero-tag">FIG. 01 — FRACTAL GALAXY</span>
+          <span class="hero-hint">MOVE / SCROLL · TO RECURSE</span>
         </div>
       </div>
     </section>
@@ -118,8 +91,8 @@
     </section>
   </main>
   <div id="shell-footer"></div>
-  <script src="assets/js/config.js?v=20261201a"></script>
-  <script type="module" src="assets/js/home.js?v=20261201a"></script>
+  <script src="assets/js/config.js?v=20261224a"></script>
+  <script type="module" src="assets/js/home.js?v=20261224a"></script>
   <script>
     window.addEventListener('load', function () {
       setTimeout(function () {

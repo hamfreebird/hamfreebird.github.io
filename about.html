@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f7fd">
+  <meta name="theme-color" content="#f5f7fb">
   <meta name="description" content="关于 freebird：一个写代码、偶尔飞行、常常记录的人。">
   <meta property="og:site_name" content="freebird的自留地">
   <meta property="og:type" content="website">
@@ -19,19 +19,19 @@
         var mode = saved || (prefersDark ? 'dark' : 'light');
         document.documentElement.dataset.theme = mode;
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', mode === 'dark' ? '#0a1222' : '#f4f7fd');
+        if (meta) meta.setAttribute('content', mode === 'dark' ? '#070b14' : '#f5f7fb');
       } catch (e) { document.documentElement.dataset.theme = 'light'; }
     })();
   </script>
   <link rel="alternate" type="application/rss+xml" title="freebird的自留地 RSS" href="rss.xml">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="assets/css/main.css?v=20261201a">
+  <link rel="stylesheet" href="assets/css/main.css?v=20261224a">
 </head>
 <body>
   <noscript>
-    <div style="max-width:720px;margin:16px auto;padding:12px 18px;border-radius:12px;border:1px solid rgba(217,164,65,.45);background:rgba(217,164,65,.14);color:inherit;font-size:13px;line-height:1.7;text-align:center;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">本站的导航与文章列表依赖 JavaScript，请在浏览器中启用后刷新页面。</div>
+    <div style="max-width:720px;margin:16px auto;padding:12px 18px;border-radius:0;border:1px solid rgba(94,114,228,.45);background:rgba(94,114,228,.1);color:inherit;font-size:13px;line-height:1.7;text-align:center;font-family:ui-monospace,Consolas,'Microsoft YaHei',monospace">本站的导航与文章列表依赖 JavaScript，请在浏览器中启用后刷新页面。</div>
   </noscript>
-  <div id="bootNotice" hidden style="max-width:720px;margin:16px auto;padding:12px 18px;border-radius:12px;border:1px solid rgba(217,164,65,.45);background:rgba(217,164,65,.14);color:inherit;font-size:13px;line-height:1.7;text-align:center;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">页面脚本未能加载，请强制刷新（Ctrl / Cmd + Shift + R）后重试。</div>
+  <div id="bootNotice" hidden style="max-width:720px;margin:16px auto;padding:12px 18px;border-radius:0;border:1px solid rgba(94,114,228,.45);background:rgba(94,114,228,.1);color:inherit;font-size:13px;line-height:1.7;text-align:center;font-family:ui-monospace,Consolas,'Microsoft YaHei',monospace">页面脚本未能加载，请强制刷新（Ctrl / Cmd + Shift + R）后重试。</div>
 
   <div id="shell-header"></div>
   <main id="main">
@@ -39,14 +39,15 @@
       <header class="page-head">
         <div class="eyebrow reveal">About this place</div>
         <h1 class="reveal">关于这块自留地</h1>
-        <p class="reveal">fly free · write true —— 一个写代码、偶尔飞行、常常记录的人。</p>
+        <p class="reveal">freebird fly in the sky~ —— 一个写代码、偶尔飞行、常常记录的人。</p>
       </header>
     </section>
     <div class="layout flat single">
       <div class="main-col">
         <div class="about-grid">
           <div class="about-card reveal">
-            <h2>fly free · write true</h2>
+            <span class="about-fractal" data-fractal="snowflake" data-level="2" aria-hidden="true"></span>
+            <h2>freebird fly in the sky~</h2>
             <p>这里是 freebird 的自留地。名字里的「自由」不是口号，而是一种工作方式：想法来了就写，写完就发布，不把表达困在草稿箱里。</p>
             <p>「鸟」提醒我保持轻盈——轻装、轻信、轻快地穿过信息噪声。站点用 GitHub Pages 托管静态页面，用一个独立的 Node 服务承载文章、留言与后台管理。</p>
             <p>如果这里有哪句话让你想起自己的天空，欢迎写信给我。</p>
@@ -63,7 +64,7 @@
               <h2 style="font-size:20px;margin-bottom:18px">联络与链接</h2>
               <div class="contact-list">
                 <a class="contact-item" href="mailto:freebirdflyinthesky@outlook.com">
-                  <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+                  <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14"/><path d="m3 7 9 6 9-6"/></svg></span>
                   <span><small>个人邮箱</small><span>freebirdflyinthesky@outlook.com</span></span>
                 </a>
                 <a class="contact-item" href="https://github.com/hamfreebird/hamfreebird.github.io" target="_blank" rel="noopener">
@@ -75,16 +76,16 @@
                   <span><small>线上站点</small><span>hamfreebird.github.io ↗</span></span>
                 </a>
                 <a class="contact-item" href="rss.xml" id="aboutRss">
-                  <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5" fill="currentColor"/></svg></span>
+                  <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><rect x="4" y="18" width="2" height="2" fill="currentColor"/></svg></span>
                   <span><small>订阅</small><span>RSS 输出 ↗</span></span>
                 </a>
               </div>
             </div>
             <div class="about-card" style="margin-top:16px">
-              <h2 style="font-size:18px;margin-bottom:12px">技术栈</h2>
-              <p style="font-size:13.5px">静态前端：原生 HTML / CSS / JavaScript，零构建，直接由 GitHub Pages 托管。<br>
+              <h2 style="font-size:18px;margin-bottom:12px">技术栈与视觉</h2>
+              <p style="font-size:13px">静态前端：原生 HTML / CSS / JavaScript，零构建，直接由 GitHub Pages 托管。<br>
               后端：Node.js 内置 HTTP 与 SQLite，零第三方依赖，提供文章、评论、统计与后台 API。<br>
-              动效：飞鸟、羽毛轨迹、极光与风流、视差与页面转场，并且尊重系统的「减少动态效果」设置。</p>
+              视觉：数学艺术极简——分形递归（龙曲线 / H 树 / 科赫雪花）、直角与线稿、靛蓝→青渐变面、全局等宽排版；首屏分形星系与装饰图形随交互展开更深递归层级，并尊重系统的「减少动态效果」设置。</p>
             </div>
           </div>
         </div>
@@ -92,8 +93,8 @@
     </div>
   </main>
   <div id="shell-footer"></div>
-  <script src="assets/js/config.js?v=20261201a"></script>
-  <script type="module" src="assets/js/about.js?v=20261201a"></script>
+  <script src="assets/js/config.js?v=20261224a"></script>
+  <script type="module" src="assets/js/about.js?v=20261224a"></script>
   <script>
     window.addEventListener('load', function () {
       setTimeout(function () {

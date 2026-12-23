@@ -112,7 +112,7 @@ export function newsletterContent(post, subscriber) {
           </div>
         </td></tr>
       </table>
-      <div style="max-width:560px;margin:14px auto 0;font-size:11px;line-height:1.7;color:#94a1b6;text-align:center;">${escapeHtml(siteName)} · fly free, write true</div>
+      <div style="max-width:560px;margin:14px auto 0;font-size:11px;line-height:1.7;color:#94a1b6;text-align:center;">${escapeHtml(siteName)} · freebird fly in the sky~</div>
     </td></tr>
   </table>
 </body></html>`;
