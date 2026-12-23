@@ -1,6 +1,6 @@
-import { api } from './api.js?v=20261224b';
-import { mountShell, featherIcon, escapeHtml, formatDate, toast } from './common.js?v=20261224b';
-import { initEditor } from './editor.js?v=20261224b';
+import { api } from './api.js?v=20261224c';
+import { mountShell, featherIcon, escapeHtml, formatDate, toast } from './common.js?v=20261224c';
+import { initEditor } from './editor.js?v=20261224c';
 
 mountShell('');
 const root = document.getElementById('adminRoot');

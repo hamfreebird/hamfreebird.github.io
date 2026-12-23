@@ -61,8 +61,6 @@
         linear-gradient(var(--accent) 0 0) right bottom / 12px 1px no-repeat,
         linear-gradient(var(--accent) 0 0) right bottom / 1px 12px no-repeat;
     }
-    .snow { position: absolute; right: -34px; top: -30px; width: 160px; height: 160px; color: var(--accent); opacity: 0.24; pointer-events: none; animation: spin 40s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
     .mark { color: var(--accent); display: inline-block; }
     .eyebrow { margin-top: 10px; font-size: 10.5px; letter-spacing: 0.22em; color: var(--accent); }
     .code {
@@ -82,16 +80,12 @@
     }
     .back:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 rgba(94, 114, 228, 0.28); }
     html[data-theme="dark"] .back { color: #060b16; background: linear-gradient(120deg, #8b9bff, #2dd4bf); box-shadow: 4px 4px 0 rgba(139, 155, 255, 0.3); }
-    @media (max-width: 480px) { .card { padding: 34px 20px 30px; } .code { font-size: 64px; } .snow { width: 120px; height: 120px; } }
+    @media (max-width: 480px) { .card { padding: 34px 20px 30px; } .code { font-size: 64px; } }
   </style>
 </head>
 <body>
   <main class="card">
     <span class="grid-mark" aria-hidden="true"></span>
-    <svg class="snow" viewBox="0 0 260 210" fill="none" aria-hidden="true">
-      <path d="M87.3 54L103.4 54L111.5 40L119.6 54L135.8 54L143.8 40L135.8 26L151.9 26L160 12L168.1 26L184.2 26L176.2 40L184.2 54L200.4 54L208.5 40L216.6 54L232.7 54L224.7 68L232.7 82L216.6 82L208.5 96L216.6 110L232.7 110L224.7 124L232.7 138L216.6 138L208.5 152L200.4 138L184.2 138L176.2 152L184.2 166L168.1 166L160 180L151.9 166L135.8 166L143.8 152L135.8 138L119.6 138L111.5 152L103.4 138L87.3 138L95.3 124L87.3 110L103.4 110L111.5 96L103.4 82L87.3 82L95.3 68Z"
-            stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/>
-    </svg>
     <svg class="mark" width="38" height="38" viewBox="0 0 32 32" fill="none" aria-hidden="true">
       <path d="M16 3V29M3 16H29" stroke="currentColor" stroke-width="1.4"/>
       <rect x="13.6" y="13.6" width="4.8" height="4.8" fill="currentColor" transform="rotate(45 16 16)"/>

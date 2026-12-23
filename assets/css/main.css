@@ -196,10 +196,6 @@ html[data-theme="dark"] .post-card:hover .frac-cover .frac-base,
 html[data-theme="dark"] .article-cover:hover .frac-cover .frac-base { opacity: 0.3; }
 html[data-theme="dark"] .post-card:hover .frac-cover .frac-detail,
 html[data-theme="dark"] .article-cover:hover .frac-cover .frac-detail { opacity: 0.18; }
-.avatar-fractal, .about-fractal { display: block; color: var(--accent); }
-.avatar-fractal { position: absolute; right: 10px; top: 10px; width: 40px; height: 40px; z-index: 2; }
-.about-fractal { position: absolute; right: 22px; top: 22px; width: 46px; height: 46px; }
-.frac-ornament-svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
 /* ---------------- 载入动画 ---------------- */
 .loader {
@@ -208,14 +204,7 @@ html[data-theme="dark"] .article-cover:hover .frac-cover .frac-detail { opacity:
 }
 .loader.done { opacity: 0; visibility: hidden; }
 .loader-inner { position: relative; text-align: center; }
-.loader-snow {
-  position: absolute; left: 50%; top: 26px; width: 132px; height: 132px; margin: -66px 0 0 -66px;
-  color: var(--accent); opacity: 0.28; animation: loader-spin 14s linear infinite;
-}
-.loader-snow svg { display: block; width: 100%; height: 100%; }
-.loader-snow .frac-detail { opacity: 0; }
 .loader-feather { position: relative; width: 72px; height: 72px; color: var(--accent); animation: loader-fly 1.5s var(--ease) infinite; }
-@keyframes loader-spin { to { transform: rotate(360deg); } }
 @keyframes loader-fly {
   0% { transform: translate(-64px, 18px) rotate(-10deg); opacity: 0; }
   32% { opacity: 1; }
@@ -370,7 +359,8 @@ html[data-theme="dark"] .hero h1 .gradient {
 }
 @keyframes shine { to { background-position: 190% center; } }
 .hero h1 .small {
-  display: block; margin-top: 14px; font-size: 0.34em; font-weight: 500;
+  display: inline-block; margin-left: 10px; vertical-align: baseline;
+  font-size: 0.34em; font-weight: 500;
   letter-spacing: 0.06em; color: var(--muted);
 }
 .hero-desc { max-width: 480px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
@@ -536,7 +526,7 @@ html[data-theme="dark"] .filter-bar .tag.active { color: #060b16; }
     linear-gradient(180deg, var(--accent-soft), transparent);
   border-bottom: 1px solid var(--border-soft);
 }
-.profile > *:not(.avatar-fractal) { position: relative; z-index: 1; }
+.profile > * { position: relative; z-index: 1; }
 .avatar {
   width: 76px; height: 76px; margin: 0 auto 14px; border-radius: 0;
   display: grid; place-items: center; color: #fff;
@@ -616,7 +606,7 @@ html[data-theme="dark"] .avatar { color: #fff; background: linear-gradient(135de
   background: var(--card); border: 1px solid var(--border);
   border-radius: 0; box-shadow: none;
 }
-.article::before { content: ''; position: absolute; left: -1px; top: -1px; width: 68px; height: 4px; background: var(--bar-gray); }
+.article::before { content: ''; position: absolute; left: -1px; top: -1px; width: 100%; height: 4px; background: var(--bar-gray); }
 .article-head { text-align: center; margin-bottom: 30px; }
 .article-head .eyebrow { justify-content: center; }
 .article-head h1 { font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.04em; margin: 14px 0 14px; line-height: 1.4; }
@@ -736,7 +726,6 @@ html[data-theme="dark"] .avatar { color: #fff; background: linear-gradient(135de
 .about-card h2 { font-size: 22px; letter-spacing: -0.03em; margin-bottom: 14px; }
 .about-card p { color: var(--muted); font-size: 13.5px; line-height: 1.95; }
 .about-card p:last-child { margin-bottom: 0; }
-.about-card .about-fractal { z-index: 1; }
 
 .contact-list { display: grid; gap: 9px; }
 .contact-item {
@@ -826,7 +815,7 @@ html[data-theme="dark"] .avatar { color: #fff; background: linear-gradient(135de
   background: linear-gradient(180deg, var(--card) 0%, var(--bg-soft) 100%);
 }
 .site-footer::before {
-  content: ''; position: absolute; left: 0; top: -1px; height: 3px; width: 42%;
+  content: ''; position: absolute; left: 0; top: -1px; height: 3px; width: 100%;
   background: var(--bar-gray);
 }
 .footer-inner {
@@ -902,7 +891,7 @@ html[data-theme="dark"] .avatar { color: #fff; background: linear-gradient(135de
   .page-head { padding: 0 15px; }
   .page-head h1 { font-size: clamp(25px, 6.4vw, 33px); }
   .hero h1 { font-size: clamp(31px, 9.2vw, 42px); margin: 16px 0 12px; }
-  .hero h1 .small { font-size: 0.4em; margin-top: 10px; }
+  .hero h1 .small { font-size: 0.4em; margin-left: 6px; }
   .hero-desc { font-size: 13px; line-height: 1.9; }
   .hero-actions { gap: 9px; margin-top: 22px; }
   .hero-actions .btn { flex: 1 1 auto; min-width: 132px; padding: 10px 15px; }
@@ -955,7 +944,6 @@ html[data-theme="dark"] .avatar { color: #fff; background: linear-gradient(135de
 
   .about-card { padding: 20px; }
   .about-card h2 { font-size: 19px; }
-  .about-fractal { right: 14px; top: 14px; width: 38px; height: 38px; }
   .stat { padding: 12px 13px; }
   .stat strong { font-size: 22px; }
 

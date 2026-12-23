@@ -1,8 +1,8 @@
-import { api } from './api.js?v=20261224b';
-import { mountShell, featherIcon, escapeHtml, formatDate, toast, observeReveal } from './common.js?v=20261224b';
-import { renderContent } from './markdown.js?v=20261224b';
-import { cleanHtml } from './editor.js?v=20261224b';
-import { hydrateCovers } from './fractal.js?v=20261224b';
+import { api } from './api.js?v=20261224c';
+import { mountShell, featherIcon, escapeHtml, formatDate, toast, observeReveal } from './common.js?v=20261224c';
+import { renderContent } from './markdown.js?v=20261224c';
+import { cleanHtml } from './editor.js?v=20261224c';
+import { hydrateCovers } from './fractal.js?v=20261224c';
 
 mountShell('');
 const root = document.getElementById('articleRoot');

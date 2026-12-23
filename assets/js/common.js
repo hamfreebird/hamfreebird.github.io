@@ -1,5 +1,4 @@
-import { api } from './api.js?v=20261224b';
-import { hydrateFractals, ornamentSVG } from './fractal.js?v=20261224b';
+import { api } from './api.js?v=20261224c';
 
 const CFG = window.FREEBIRD_CONFIG || {};
 export const EMAIL = CFG.EMAIL || 'freebirdflyinthesky@outlook.com';
@@ -190,7 +189,6 @@ export async function mountSidebar() {
   if (!aside) return;
   aside.innerHTML = `
     <section class="widget profile">
-      <span class="avatar-fractal" data-fractal="snowflake" data-level="1" aria-hidden="true"></span>
       <div class="avatar">${featherIcon()}</div>
       <h3>freebird</h3>
       <div class="profile-tag">freebird fly in the sky~</div>
@@ -217,7 +215,6 @@ export async function mountSidebar() {
         <button class="btn btn-primary" type="submit">订阅</button>
       </form>
     </section>`;
-  hydrateFractals(aside);
 
   const recent = document.getElementById('sideRecent');
   const tags = document.getElementById('sideTags');
@@ -430,7 +427,6 @@ export function mountShell(activePage = '') {
   const footerSlot = document.getElementById('shell-footer');
   if (headerSlot) headerSlot.outerHTML = buildHeader(activePage) + `
     <div class="loader" id="loader"><div class="loader-inner">
-      <span class="loader-snow" aria-hidden="true">${ornamentSVG('snowflake', 1)}</span>
       ${featherIcon('loader-feather')}
       <div class="loader-title">${SITE}</div><div class="loader-line"></div>
     </div></div>
@@ -445,7 +441,6 @@ export function mountShell(activePage = '') {
   initPageTransitions();
   initShardCursor();
   initMisc();
-  hydrateFractals(document);
   observeReveal();
   document.documentElement.dataset.booted = '1';
 }
